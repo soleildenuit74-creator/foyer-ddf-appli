@@ -87,7 +87,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v60";
+const VERSION="v61";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -472,10 +472,10 @@ function render0(){
  if(cfg&&data)teinte(view==="accueil"?focus:(NAV[view]||view));else teinte("");
  const root=$("#root");
  if(!cfg||!data){root.innerHTML=vLogin();return}
- const sy=window.scrollY;
+ const sy=window.scrollY,sx=[...document.querySelectorAll(".tabs,.tris")].map(t=>t.scrollLeft);
  root.innerHTML=`<header><img src="logo.png" alt="Planètes" data-go="accueil" style="cursor:pointer"><div class="t" data-go="accueil" style="cursor:pointer"><b class="sn"><span class="sg">Foyer</span> <span class="sj">Saint-</span><span class="sr">Xavier</span></b><small>${esc(data.me.nom)} · ${VERSION} · <a href="#" id="out" style="color:#c9d3ea">changer</a></small></div><button id="sync"></button></header>
  <main style="${{finances:"--h1:#5fd27f",listing:"--h1:#6aa8ff",repas:"--h1:#ffc24a",paiements:"--h1:#5fd27f",ecoles:"--h1:#6aa8ff"}[view]||""}">${NAV[view]?(()=>{const par=NAV[view],nm={vie:"Vie aux DDF",accueil:"Accueil",services:"Services",cours:"Cours",admin:"Admin"}[par]||par,co=(VIEWS[par]||[])[2]||"#ff6a00";return`<button class="retour" data-go="${par}" style="--c:${co}">↩ ${nm}</button>`})():""}${VIEWS[view][1]()}</main><nav style="grid-template-columns:repeat(${navItems().length},minmax(0,1fr))">${navItems().map(([k,v])=>`<button data-go="${k}" aria-current="${k===(view==="accueil"&&focus?focus:(NAV[view]||view))}" style="--c:${v[2]}">${k==="accueil"?`<img src="logo.png" alt="">`:"<i></i>"}${v[0]}</button>`).join("")}</nav>`;
- paintSync();window.scrollTo(0,sy);setTimeout(()=>montrerMessage()||popCuisine()||feteAnniv(),700);setTimeout(pulser,50)}
+ paintSync();window.scrollTo(0,sy);document.querySelectorAll(".tabs,.tris").forEach((t,i)=>{if(sx[i])t.scrollLeft=sx[i];const b=t.querySelector("[aria-pressed=true]");if(b){const l=b.offsetLeft-t.offsetLeft,r=l+b.offsetWidth;if(l<t.scrollLeft)t.scrollLeft=l-8;else if(r>t.scrollLeft+t.clientWidth)t.scrollLeft=r-t.clientWidth+8}});setTimeout(()=>montrerMessage()||popCuisine()||feteAnniv(),700);setTimeout(pulser,50)}
 
 /* ---------- Actions ---------- */
 function dialog(html){const d=$("#dlg");d.className="";d.innerHTML=html;d.showModal();return d}
