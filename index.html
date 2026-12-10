@@ -88,7 +88,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v77";
+const VERSION="v78";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -324,7 +324,7 @@ function finQuinzaine(d){const[y,m,j]=d.split("-").map(Number);return j<16?`${y}
 function serviceDe(i,q,n){const k=((i+q)%n+n)%n;return SERVICES[k]||"Repos"}
 const CPT_NOM={EAU_MAISON:["Eau DDF","💧"],ELEC_MAISON:["Électricité DDF","⚡"],EAU_CB:["Eau Case Bassari","💧"],ELEC_CB:["Électricité Case Bassari","⚡"]};
 function vServices(){
- const eq=(data.equipe&&data.equipe.length?data.equipe:data.jeunes.map(j=>j.court)),n=Math.max(eq.length,SERVICES.length),q=quinzaine(today());
+ const eq=(data.equipe&&data.equipe.length?data.equipe:data.jeunes.filter(j=>!j.fixe).map(j=>j.court)),n=Math.max(eq.length,SERVICES.length),q=quinzaine(today());
  const ch=finQuinzaine(today()).split("-").reverse().slice(0,2).join("/"),debut=(+today().slice(8)<16?"1er":"16")+" "+mlab(thisMonth());
  const moi=data.me.nom,[yy,mm,dd]=today().split("-").map(Number),moisL=new Date(yy,mm-1,1).toLocaleDateString("fr-FR",{month:"long"}),fin=new Date(yy,mm,0).getDate(),periode=dd<16?`1er → 15 ${moisL}`:`16 → ${fin} ${moisL}`;
  const qui=SERVICES.map((sv,k)=>eq.find((p,i)=>serviceDe(i,q,n)===sv)||"–"),repos=eq.filter((p,i)=>serviceDe(i,q,n)==="Repos");
@@ -335,7 +335,7 @@ function vServices(){
  return`<div class="svwrap"><div class="svhead"><div class="mini" data-go="accueil" role="button" aria-label="Fermer Services" style="--c:#1fbf5a;--c1:#a8f5c0;--c2:#064d22;cursor:pointer"><span class="pl"><b>Services</b></span></div><div class="svtitre"><h1>Tableau des services</h1><span class="periode">${periode}</span></div></div>
  <div class="card br" style="animation-delay:.35s">
  ${seul?`<p>Ton service en ce moment : <b>${esc(serviceDe(0,q,n))}</b></p><p class="mut">Le tableau de tout le monde arrive bientôt.</p>`:`<div class="scroll"><table class="svt"><tbody>${rows}</tbody></table></div>`}
- <details style="margin-top:10px"><summary class="mut">Services fixes</summary>${SERV_FIXES.map(([s,w])=>`<div class="row" style="justify-content:space-between;margin-top:6px"><span>${esc(s)}</span><b>${esc(w)}</b></div>`).join("")}</details></div>
+ <details style="margin-top:10px"><summary class="mut">Services fixes</summary>${[...SERV_FIXES,...(data.fixes||[]).map(x=>[x.service,x.court])].map(([s,w])=>`<div class="row" style="justify-content:space-between;margin-top:6px"><span>${esc(s)}</span><b>${esc(w)}</b></div>`).join("")}</details></div>
  <div class="br" style="animation-delay:.75s"><h2>Les 4 compteurs du jour</h2><div class="cpts">${cpts}</div><button class="btn" id="saverel" style="width:100%;margin-top:10px">Enregistrer les relevés</button>
  <p class="mut" style="margin-top:12px"><a href="#" data-go="compteurs" style="color:#bff5d3">Consommations et factures (Vie aux DDF)</a></p></div></div>`}
 const MATIERES=["Français","Mathématiques","Histoire-Géo","Philosophie","Anglais","Espagnol","SVT","Physique-Chimie","Électricité / Techno","Économie","Autre"];
@@ -423,7 +423,7 @@ function popCuisine(){if(!cfg||!data||!estCuisine()||new Date().getHours()<11||d
  const a=totalRepas(today(),"dej"),b=totalRepas(today(),"din"),o=document.createElement("div");o.className="anniv";
  o.innerHTML=`<div class="anniv-in" style="background:radial-gradient(circle at 50% 0,#ffb020 0,#ff6a00 50%,#5a1a00 100%)"><div class="gateau">🍛</div><h2>Repas à préparer aujourd'hui</h2><div class="rtots" style="margin:10px 0 16px"><div class="rtot"><span>Déjeuner</span><b>${a.tot}</b><small>${a.g?"dont "+a.g+" à garder":""}</small></div><div class="rtot"><span>Dîner</span><b>${b.tot}</b><small>${b.g?"dont "+b.g+" à garder":""}</small></div></div>${invitesAVenir().length?`<div class="card" style="text-align:left;margin-bottom:12px"><b>🍽️ Invités à venir</b>${listeInv(invitesAVenir())}</div>`:""}<button class="btn" data-go="repas" id="cuisok" style="width:100%">Voir la liste</button></div>`;
  o.onclick=e=>{if(e.target.id==="cuisok"||e.target===o)o.remove()};document.body.appendChild(o);return true}
-function controleur(){const eq=(data.equipe&&data.equipe.length?data.equipe:data.jeunes.map(j=>j.court)),n=Math.max(eq.length,SERVICES.length),q=quinzaine(today());return eq.find((p,i)=>serviceDe(i,q,n)===SERVICES[0])||""}
+function controleur(){const eq=(data.equipe&&data.equipe.length?data.equipe:data.jeunes.filter(j=>!j.fixe).map(j=>j.court)),n=Math.max(eq.length,SERVICES.length),q=quinzaine(today());return eq.find((p,i)=>serviceDe(i,q,n)===SERVICES[0])||""}
 function relevesManquants(){return(data.compteurs||[]).filter(c=>!releveOf(c.id,today()))}
 function popReleves(force){if(!cfg||!data||(!force&&new Date().getHours()<20)||document.querySelector(".anniv")||controleur()!==data.me.nom)return false;const m=relevesManquants();if(!m.length)return false;const cle="ddf.releves."+today();if(!force&&localStorage.getItem(cle))return false;localStorage.setItem(cle,1);
  const o=document.createElement("div");o.className="anniv";
