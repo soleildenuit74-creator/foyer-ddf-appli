@@ -87,7 +87,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v53";
+const VERSION="v54";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -423,7 +423,7 @@ function ficheHTML(f){
  const vu=f.verifiee?esc(f.verifiee.split("-").reverse().join("/")):"";
  return`<div class="fiche"><button class="fx" id="fclose" aria-label="Fermer">✕</button>
  <div class="fphoto${f.deces?" dcdp":""}">${f.deces?`<i class="colombe big" aria-hidden="true">🕊️</i>`:""}${f.photo?`<img src="${esc(f.photo)}" alt="Photo de ${esc(f.court)}">`:`<span>${ini(f.court||f.nom)}</span>`}</div>
- <div class="fid"><div class="fnom">${esc(NOM||f.nom)}</div><div class="fchr">${esc(chr)}${ageDe(f)&&!f.deces?` <span class="fage">· ${ageDe(f)}</span>`:""}</div>${trad?`<div class="ftrad">${esc(trad)}</div>`:""}${f.deces?`<div class="fdcd">🕊️ Heureux au Ciel${/\d{4}/.test(f.deces)?" depuis "+esc(f.deces.match(/[\d/]+/)[0]):""}</div>`:""}<p class="mut">${f.annees?"Au foyer : "+esc(f.annees):""}</p></div>
+ <div class="fid"><div class="fnom">${esc(NOM||f.nom)}</div><div class="fchr">${esc(chr)}${ageDe(f)&&!f.deces?` <span class="fage">· ${ageDe(f)}</span>`:""}</div>${trad?`<div class="ftrad">${esc(trad)}</div>`:""}${f.deces?`<div class="fdcd">🕊️ Heureux au Ciel${(()=>{let t=String(f.deces);const iso=t.match(/(\d{4})-(\d{2})-(\d{2})/);if(iso)t=iso[3]+"/"+iso[2]+"/"+iso[1];const d=t.match(/\d{1,2}\/\d{1,2}\/\d{4}/);if(d)return" depuis le "+esc(d[0]);const y=t.match(/\d{4}/);return y?" depuis "+y[0]:""})()}</div>`:""}<p class="mut">${f.annees?"Au foyer : "+esc(f.annees):""}</p></div>
  ${(PAYEUR()||f.lui)&&data.fiches?.length?`<div class="row" style="justify-content:center;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button class="btn sec" id="fphoto">📷 ${f.photo?"Changer la photo":"Ajouter une photo"}</button><button class="btn sec" id="fedit">✏️ Modifier</button></div>
  ${f.deces?"":f.lui?(f.verifiee?`<p class="ok-v">✓ Tu as vérifié ta fiche le ${vu}</p>`:`<div class="card verif"><b>Ta fiche est-elle juste ?</b><p class="mut" style="margin:4px 0 10px">Complète ce qui manque avec ✏️ Modifier, ajoute ta photo, puis confirme.</p><button class="btn" id="fok">✓ Ma fiche est juste</button></div>`):f.verifiee?`<p class="ok-v">✓ Vérifiée le ${vu}</p>`:PAYEUR()?`<p class="mut" style="text-align:center">Pas encore vérifiée par ${esc(f.court)}</p>`:""}`:""}
  ${f.complet||!data.fiches?.length?`
