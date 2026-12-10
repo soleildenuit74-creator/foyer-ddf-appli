@@ -87,7 +87,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v46";
+const VERSION="v47";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -194,7 +194,7 @@ function orbit(){
   ["cours","Cours","#fff7a8","#ffe000","#b37a00",adm?22:25,adm?19:62,adm?73:76,1,`<small>bientôt</small>`]];
  if(adm)P.push(["admin","Admin","#e9b3ff","#c13cff","#4a0a78",24,79,87,0,PAYEUR()?`<small>reçus manquants</small>${badge(sr)}`:`<small>messages</small>`]);
  const pl=P.map(([id,n,c1,c,c2,s,x,y,ring,info],k)=>`<div class="pw ${id}${ring?" ringed":""}${focus===id?" on":""}" style="--s:${s}%;left:${x}%;top:${y}%;--c:${c};--c1:${c1};--c2:${c2};animation-delay:-${k*1.7}s">${ring?`<i class="ring back"></i>`:""}<button class="pl" data-planet="${id}" aria-label="${n}">${id==="cours"?"":`<b>${n}</b>${s<26?info.replace(/<small>[^<]*<\/small>/g,""):info}`}</button>${ring?`<i class="ring front"></i>`:""}${id==="cours"?`<b class="lbl">${n}</b>`:""}</div>`).join("");
- const MOONS={vie:[["finances","Finances","#2fa84f",66,26],["listing","Listing foyer","#3d8bff",34,56],["compteurs","Eau Électricité","#e3264a",72,76],["repas","Repas gardés","#ffb020",30,90]]};
+ const MOONS={vie:[["finances","Finances","#2fa84f",66,26],["listing","Listing foyer","#3d8bff",34,56],["compteurs","Eau Électricité","#e3264a",72,64],["repas","Repas","#ffb020",18,84]]};
  const moons=Object.entries(MOONS).map(([pid,ms])=>`<div class="moonset" data-for="${pid}"><svg class="beams" viewBox="0 0 100 128" preserveAspectRatio="none">${ms.map(([id,n,c,x,y],k)=>`<line x1="17" y1="${10*1.28}" x2="${x}" y2="${y*1.28}" stroke="${c}" style="animation-delay:${.25+k*.12}s"/>`).join("")}</svg>${ms.map(([id,n,c,x,y],k)=>`<button class="lune" data-go="${id}" style="left:${x}%;top:${y}%;--c:${c};animation-delay:${.45+k*.12}s"><i></i><b>${id==="compteurs"?`<span class="t-eau">Eau</span> <span class="t-elec">Électricité</span>`:n}</b></button>`).join("")}</div>`).join("");
  return`<div class="orbit${focus?" focus":""}" data-focus="${focus||""}">${moons}<div class="sun" data-planet="ks" role="button" aria-label="Kédougou Soleils"><img class="float" src="logo.png" alt="Kédougou Soleils"></div>${pl}</div>`}
 function nbAlertes(){return(vAccueil().match(/class="alert a-(ko|part)"/g)||[]).length}
