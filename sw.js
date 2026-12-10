@@ -1,5 +1,5 @@
 // Garde l'appli sur le téléphone pour qu'elle s'ouvre même sans réseau.
-const V = 'ddf-v47';
+const V = 'ddf-v48';
 const FICHIERS = ['./', 'index.html', 'manifest.json', 'logo.png', 'icon-192.png', 'icon-512.png', 'Vicasso.ttf'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FICHIERS))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k))))); self.clients.claim(); });
