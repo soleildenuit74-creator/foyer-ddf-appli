@@ -88,7 +88,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v78";
+const VERSION="v79";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -316,8 +316,8 @@ function vCompteurs(){
  <h2>Ce mois-ci</h2>${mois}${PAYEUR()?`<p style="margin:6px 0 0"><a href="#" data-go="reglages" style="color:#bff5d3">Modifier les limites et les prix (Admin → Réglages)</a></p>`:""}${fac}<h2>Consommation par jour</h2>${graphe(cs,days)}
  <p class="mut" style="margin-top:12px">Les relevés du jour se font dans <a href="#" data-go="services" style="color:#bff5d3">Services</a>.</p>`}
 const bientot=(t,txt,moons="")=>`<h1>${t}</h1><p class="mut">${txt}</p>${moons}<div class="card"><b>Cette planète arrive bientôt.</b><p class="mut" style="margin:4px 0 0">On la construit ensemble, étape par étape.</p></div>`;
-const SERVICES=["Contrôleur (+ relevés)","Palmiers 1","Palmiers 2","Côté puits","Côté manguier","Extérieur : jardin + rue","Vaisselle","Eau","Table","Inventaire + présences"];
-const SERV_COUL={"Contrôleur (+ relevés)":"#8b5cf6","Palmiers 1":"#1fa64a","Palmiers 2":"#4fd36f","Côté puits":"#ff8a00","Côté manguier":"#8b5a2b","Extérieur : jardin + rue":"#9acd32","Vaisselle":"#e5323f","Eau":"#2f7df6","Table":"#ff6fb5","Inventaire + présences":"#14b8a6"};
+const SERVICES=["Contrôleur (+ relevés)","Palmiers 1","Palmiers 2","Côté puits","Côté manguier","Extérieur : jardin + rue","Vaisselle","Eau","Table","Inventaire + présences","Salle de bain (ch. Valéry)"];
+const SERV_COUL={"Contrôleur (+ relevés)":"#8b5cf6","Palmiers 1":"#1fa64a","Palmiers 2":"#4fd36f","Côté puits":"#ff8a00","Côté manguier":"#8b5a2b","Extérieur : jardin + rue":"#9acd32","Vaisselle":"#e5323f","Eau":"#2f7df6","Table":"#ff6fb5","Inventaire + présences":"#14b8a6","Salle de bain (ch. Valéry)":"#06b6d4"};
 const SERV_FIXES=[["Ménage de sa chambre + douche + WC + draps lavés chaque semaine","Tous"],["Compta + animaux","Bouky"],["Courses alimentaires","Tous, avec Bouky"]];
 function quinzaine(d){const[y,m,j]=d.split("-").map(Number);return y*24+(m-1)*2+(j>=16?1:0)}
 function finQuinzaine(d){const[y,m,j]=d.split("-").map(Number);return j<16?`${y}-${pad(m)}-16`:(m===12?`${y+1}-01-01`:`${y}-${pad(m+1)}-01`)}
