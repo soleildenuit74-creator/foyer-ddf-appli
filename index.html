@@ -87,7 +87,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v56";
+const VERSION="v57";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -389,7 +389,7 @@ function ageDe(f){const r=age1(f.naissanceReelle),o=age1(f.naissance);if(r&&o&&r
 function nomsDe(f){const t=String(f.nom).replace(/,/g," ").split(/\s+/).filter(Boolean),NOM=t.filter(x=>x.length>1&&x===x.toUpperCase()).join(" "),pr=t.filter(x=>!(x.length>1&&x===x.toUpperCase())).join(" ");return[NOM,(f.chretien||pr||f.court)+(f.trad&&!(f.chretien||pr).includes(f.trad)?" "+f.trad:"")]}
 function filtreL(v){v=v.trim().toLowerCase();document.querySelectorAll(".mrow").forEach(r=>r.hidden=v&&!r.dataset.q.includes(v));document.querySelectorAll("h3.grp").forEach(h=>{let n=h.nextElementSibling,vis=0;while(n&&n.classList.contains("mrow")){if(!n.hidden)vis=1;n=n.nextElementSibling}h.hidden=!vis})}
 function vListing(){
- const fs=fichesDe(),ans=[...new Set(fs.flatMap(f=>String(f.annees||"").split(/[,;]\s*/).filter(Boolean)))].sort().reverse(),cur=ANNEE_COURANTE();
+ const fs=fichesDe(),cur=ANNEE_COURANTE(),y0=+cur.slice(0,4),ans=[...new Set([...fs.flatMap(f=>String(f.annees||"").split(/[,;]\s*/).filter(x=>/^\d{4}-\d{2}$/.test(x))),...Array.from({length:y0-2019+1},(_,i)=>(2019+i)+"-"+String(2020+i).slice(2))])].sort().reverse();
  if(!anneeL||!ans.includes(anneeL))anneeL=ans.includes(cur)?cur:ans[0]||cur;
  const vil=f=>String(f.village||"").replace(/\s*\(.*$/,"").trim(),cle=f=>triL==="ethnie"?String(f.ethnie||"").trim():triL==="village"?vil(f):"";
  const cmp=(a,b)=>(nomsDe(a)[0]+nomsDe(a)[1]).localeCompare(nomsDe(b)[0]+nomsDe(b)[1],"fr");
