@@ -89,7 +89,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v85";
+const VERSION="v86";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -494,7 +494,7 @@ let triL="classe";
 const ETUD=/licence|master|\bl[123]\b|bts|dut|univ|fac|étudiant|etudiant|ucad|isep|doctorat|école sup|ecole sup/i;
 function classeDe(f,an){if(an===ANNEE_COURANTE()){if(f.classe)return f.classe;const j=data.jeunes.find(x=>x.nom===f.nom);if(j&&j.classe)return j.classe}
  if(f.classes&&f.classes[an])return f.classes[an];const l=String(f.parcours||"").split("\n").find(x=>x.trim().startsWith(an));if(!l)return"";const p=l.replace(/^\s*\d{4}-\d{2}\s*[:\-–]\s*/,"").split(/\s+–\s+/);return p[p.length-1].trim()}
-function rangClasse(c){c=String(c||"").toLowerCase();if(!/[a-z0-9]/.test(c))c="";if(!c)return 90;if(ETUD.test(c)&&!/term|tale|\btle\b|1[èe]re|premi|2nde|seconde|[3-6][èe]me/.test(c))return 80;
+function rangClasse(c){c=String(c||"").toLowerCase();if(!/[a-z0-9]/.test(c))c="";if(!c)return 90;if(/travail|travaille|[ée]lectricien|emploi|apprenti|m[ée]tier|salari|ouvrier|ma[cç]on|m[ée]canicien|chauffeur/.test(c))return 85;if(ETUD.test(c)&&!/term|tale|\btle\b|1[èe]re|premi|2nde|seconde|[3-6][èe]me/.test(c))return 80;
  const t=[[/term|tale|\btle\b|bac/,1],[/bt\s*3|bt2|bt 2/,2],[/1[èe]re|premi/,2],[/bt\s*1|bt1/,3],[/2nde|seconde/,3],[/cap|bep/,4],[/3[èe]me|troisi/,4],[/4[èe]me/,5],[/5[èe]me/,6],[/6[èe]me/,7],[/cm2/,8],[/cm1/,9],[/ce2/,10],[/ce1/,11],[/cp|ci\b/,12]];
  for(const[r,n]of t)if(r.test(c))return n;return 70}
 const estCaution=f=>/caution|p[èe]re d|m[èe]re d|parent d|adulte/i.test(f.roleFoyer||"");
@@ -516,7 +516,7 @@ function vListing(){
  if(triL==="ethnie"||triL==="village")liste.sort((a,b)=>(!cle(a))-(!cle(b))||cle(a).localeCompare(cle(b),"fr")||cmp(a,b));
  liste.sort((a,b)=>estResp(b)-estResp(a));
  let k=0,prev=null;
- const rows=liste.map(f=>{const[N,P]=nomsDe(f),g=cle(f)||"Non renseigné";let h="";const rg=estResp(f)?-1:estCaution(f)?99:rangClasse(classeDe(f,anneeL)),sect=triL==="classe"?(rg<0?"resp":rg===99?"caution":rg>=90?"autre":rg>=80?"etud":"foyer"):"";if(sect&&sect!==prev)h=`<h3 class="grp">${{resp:"⭐ Responsable du foyer",foyer:"🏠 Au foyer",etud:"🎓 Étudiants (vacances au foyer)",autre:"❔ Classe à préciser",caution:"🏡 Adulte vivant au foyer"}[sect]}</h3>`;prev=sect;k++;
+ const rows=liste.map(f=>{const[N,P]=nomsDe(f),g=cle(f)||"Non renseigné";let h="";const rg=estResp(f)?-1:estCaution(f)?99:rangClasse(classeDe(f,anneeL)),sect=triL==="classe"?(rg<0?"resp":rg===99?"caution":rg>=90?"autre":rg===85?"trav":rg>=80?"etud":"foyer"):"";if(sect&&sect!==prev)h=`<h3 class="grp">${{resp:"⭐ Responsable du foyer",foyer:"🏠 Au foyer",etud:"🎓 Étudiants (vacances au foyer)",trav:"👷 Travaille",autre:"❔ Classe à préciser",caution:"🏡 Adulte vivant au foyer"}[sect]}</h3>`;prev=sect;k++;
   const lieu=f.deces?"🕊️ Heureux au Ciel":triL==="classe"&&estResp(f)?"⭐ Responsable":triL==="classe"&&estCaution(f)?"🏡 "+f.roleFoyer:triL==="classe"?(/[A-Za-z0-9]/.test(classeDe(f,anneeL))?"🎓 "+classeDe(f,anneeL):""):triL==="ethnie"?(f.ethnie?"👥 "+f.ethnie:""):(vil(f)?"📍 "+vil(f):""),ag=ageDe(f);
   return h+`<button class="mrow${f.deces?" dcdm":""}${estResp(f)?" resp":""}" data-fiche="${esc(f.nom)}" data-q="${esc((f.nom+" "+(f.court||"")+" "+(f.trad||"")+" "+(f.autre||"")+" "+(f.village||"")+" "+(f.ethnie||"")).toLowerCase())}"><span class="num">${k}</span>${avatar(f,"avatar mav")}<span class="mn"><b>${esc(N)}</b> ${esc(P)}${f.deces?` <i>🕊️</i>`:""}</span><span class="ml">${lieu?`<em>${esc(lieu)}</em>`:""}${ag&&!f.deces?`<small>${ag} ›</small>`:"<small>›</small>"}</span></button>`}).join("");
  return`<div class="lhead"><h1>Membres DDF</h1><b class="lcount">${liste.length} membre${liste.length>1?"s":""}</b></div>
