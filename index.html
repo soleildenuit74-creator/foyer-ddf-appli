@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Foyer DDF</title>
@@ -87,7 +88,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v69";
+const VERSION="v70";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -220,6 +221,16 @@ function pulser(){document.querySelectorAll(".beams line.pulse").forEach(l=>{if(
  setTimeout(tour,700+Math.random()*2500)})}
 function vPlanetes(){const n=nbAlertes();return`<div class="home">${orbit()}<button class="bigalert ${n?"":"zero"}" data-go="alertes"><span class="bell">!</span>Alertes${n?`<b>${n}</b>`:" · tout va bien"}</button></div>`}
 function vAlertes(){return vAccueil()}
+/* ---------- Notifications (OneSignal) ---------- */
+const OS_APP="8cec6b61-a087-4e37-98a9-90a20c0faa38";let pushEtat="?";
+window.OneSignalDeferred=window.OneSignalDeferred||[];
+OneSignalDeferred.push(async OS=>{try{await OS.init({appId:OS_APP,serviceWorkerPath:"foyer-ddf-appli/sw.js",serviceWorkerParam:{scope:"/foyer-ddf-appli/"},notifyButton:{enable:false}});
+ pushEtat=OS.Notifications.isPushSupported()?(OS.Notifications.permission?"on":"off"):"non";OS.Notifications.addEventListener("permissionChange",p=>{pushEtat=p?"on":"off";osLogin(1);try{render()}catch(e){}});osLogin();try{if(cfg&&data)render()}catch(e){}}catch(e){pushEtat="non"}});
+async function idPush(n){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("ddf:"+n));return"u"+[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,20)}
+function osLogin(force){try{if(!cfg||!data||!data.me||!window.OneSignal||!OneSignal.login)return;idPush(data.me.nom).then(id=>{if(force||localStorage.getItem("ddf.osid")!==id)OneSignal.login(id).then(()=>localStorage.setItem("ddf.osid",id)).catch(()=>{})})}catch(e){}}
+const iosNonInstalle=()=>/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone;
+function pushCarte(){if(pushEtat==="off")return`<button class="alert a-ko" id="pushon"><b>🔔 Active les notifications du foyer</b><span>Pour recevoir les alertes même quand l'appli est fermée : relevés, coucher, messages.</span></button>`;
+ if(pushEtat==="non"&&iosNonInstalle())return`<div class="alert a-part"><b>🔔 Notifications</b><span>Pour les recevoir, ouvre l'appli depuis son icône sur l'écran d'accueil (Safari → Partager → Sur l'écran d'accueil).</span></div>`;return""}
 function vVie(){return`<h1>Vie aux DDF</h1><p class="mut">Ce qu'on remplit chaque mois et chaque jour.</p><div class="moons">${[["paiements","Paiements","#2fa84f"],["ecoles","Écoles","#1f62d6"],["compteurs","Compteurs","#e3264a"]].map(([k,n,c])=>`<button class="moon" data-go="${k}" style="--c:${c}"><i></i>${n}</button>`).join("")}</div>`}
 function vAccueil(){
  const m=thisMonth(),jeunes=data.jeunes.filter(j=>j.part>0),out=[];
@@ -245,6 +256,7 @@ function vAccueil(){
   if(m.length&&ct===data.me.nom)out[h>=20?"unshift":"push"](`<button class="alert ${h>=20?"a-ko rbig":"a-part"}" data-relpop="1"><b>💧⚡ Relevés du soir : ${m.length} compteur${m.length>1?"s":""} sur ${data.compteurs.length} à faire</b><span>Tu es Contrôleur cette quinzaine : relève les compteurs chaque soir vers 20 h.</span></button>`);
   else if(m.length&&CREA()&&h>=21)out.push(`<button class="alert a-ko" data-go="services"><b>💧⚡ Relevés du soir pas faits (${m.length}/${data.compteurs.length})</b><span>Contrôleur de la quinzaine : ${esc(ct||"?")}</span></button>`)}
  if(PAYEUR()){const par={};(data.devoirs||[]).filter(d=>!(d.vu||"").includes(data.me.nom)).forEach(d=>par[d.nom]=(par[d.nom]||0)+1);Object.entries(par).forEach(([n,k])=>{const f=(data.fiches||[]).find(x=>x.court===n||x.nom===n);out.push(`<button class="alert a-part" ${f?`data-fiche="${esc(f.nom)}"`:""}><b>📸 ${esc(n)} : ${k} devoir${k>1?"s":""} à regarder</b><span>Touche pour ouvrir son profil.</span></button>`)})}
+ {const pc=pushCarte();if(pc)out.push(pc)}
  const mf=(data.fiches||[]).find(f=>f.lui);
  if(mf&&!mf.verifiee)out.unshift(`<button class="alert a-ko" data-fiche="${esc(mf.nom)}"><b>📝 Ta fiche profil t'attend</b><span>Ouvre-la, complète ce qui manque, corrige si besoin, puis touche « Ma fiche est juste ».</span></button>`);
  if(PAYEUR()&&data.fiches?.length){const nv=data.fiches.filter(f=>!f.verifiee&&!f.deces&&!estCaution(f)&&String(f.annees||"").includes(ANNEE_COURANTE()));if(nv.length)out.push(`<button class="alert a-part" data-go="listing"><b>${nv.length} fiche${nv.length>1?"s":""} profil pas encore vérifiée${nv.length>1?"s":""}</b><span>${esc(nv.map(f=>f.court).join(", "))}</span></button>`)}
@@ -517,15 +529,16 @@ function render0(){
  const sy=window.scrollY,sx=[...document.querySelectorAll(".tabs,.tris")].map(t=>t.scrollLeft);
  root.innerHTML=`<header><img src="logo.png" alt="Planètes" data-go="accueil" style="cursor:pointer"><div class="t" data-go="accueil" style="cursor:pointer"><b class="sn"><span class="sg">Foyer</span> <span class="sj">Saint-</span><span class="sr">Xavier</span></b><small>${(()=>{const mf=(data.fiches||[]).find(f=>f.lui);return mf?`<a href="#" data-fiche="${esc(mf.nom)}" style="color:#fff;font-weight:800">👤 ${esc(data.me.nom)}</a>`:esc(data.me.nom)})()} · ${VERSION} · <a href="#" id="out" style="color:#c9d3ea">changer</a></small></div><button id="sync"></button></header>
  <main style="${{finances:"--h1:#5fd27f",listing:"--h1:#6aa8ff",repas:"--h1:#ffc24a",paiements:"--h1:#5fd27f",ecoles:"--h1:#6aa8ff"}[view]||""}">${NAV[view]?(()=>{const par=NAV[view],nm={vie:"Vie aux DDF",accueil:"Accueil",services:"Services",cours:"Cours",admin:"Admin"}[par]||par,co=(VIEWS[par]||[])[2]||"#ff6a00";return`<button class="retour" data-go="${par}" style="--c:${co}">↩ ${nm}</button>`})():""}${VIEWS[view][1]()}</main><nav style="grid-template-columns:repeat(${navItems().length},minmax(0,1fr))">${navItems().map(([k,v])=>`<button data-go="${k}" aria-current="${k===(view==="accueil"&&focus?focus:(NAV[view]||view))}" style="--c:${v[2]}">${k==="accueil"?`<img src="logo.png" alt="">`:"<i></i>"}${v[0]}</button>`).join("")}</nav>`;
- paintSync();window.scrollTo(0,sy);document.querySelectorAll(".tabs,.tris").forEach((t,i)=>{if(sx[i])t.scrollLeft=sx[i];const b=t.querySelector("[aria-pressed=true]");if(b){const l=b.offsetLeft-t.offsetLeft,r=l+b.offsetWidth;if(l<t.scrollLeft)t.scrollLeft=l-8;else if(r>t.scrollLeft+t.clientWidth)t.scrollLeft=r-t.clientWidth+8}});setTimeout(()=>montrerMessage()||popCuisine()||popReleves()||popCoucher()||feteAnniv(),700);setTimeout(pulser,50)}
+ paintSync();window.scrollTo(0,sy);document.querySelectorAll(".tabs,.tris").forEach((t,i)=>{if(sx[i])t.scrollLeft=sx[i];const b=t.querySelector("[aria-pressed=true]");if(b){const l=b.offsetLeft-t.offsetLeft,r=l+b.offsetWidth;if(l<t.scrollLeft)t.scrollLeft=l-8;else if(r>t.scrollLeft+t.clientWidth)t.scrollLeft=r-t.clientWidth+8}});setTimeout(()=>{osLogin()},1500);setTimeout(()=>montrerMessage()||popCuisine()||popReleves()||popCoucher()||feteAnniv(),700);setTimeout(pulser,50)}
 
 /* ---------- Actions ---------- */
 function dialog(html){const d=$("#dlg");d.className="";d.innerHTML=html;d.showModal();return d}
 document.addEventListener("click",async e=>{
+ if(e.target.closest("#pushon")){try{await OneSignal.Notifications.requestPermission();pushEtat=OneSignal.Notifications.permission?"on":"off";osLogin(1);if(pushEtat==="on")toast("Notifications activées 🔔");render()}catch(err){toast("Impossible d'activer les notifications ici.")}return}
  if(e.target.id==="devadd"){devDialog();return}
  if(e.target.closest("[data-relpop]")){if(!popReleves(1))go("services");return}
  {const f=e.target.closest("[data-devf]");if(f){devFiltre=f.dataset.devf;render();return}const v=e.target.closest("[data-devvu]");if(v){push({t:"devoirVu",dv:v.dataset.devvu});const dl=$("#dlg"),f=fichesDe().find(x=>x.nom===ficheOuv);if(dl.open&&f&&dl.querySelector(".devc"))dl.innerHTML=ficheHTML(f);return}}
- if(e.target.id==="out"){e.preventDefault();if(queue.length&&!confirmBox())return;data=null;localStorage.removeItem(K.data);render();return}
+ if(e.target.id==="out"){e.preventDefault();try{localStorage.removeItem("ddf.osid");window.OneSignal&&OneSignal.logout&&OneSignal.logout()}catch(err){}if(queue.length&&!confirmBox())return;data=null;localStorage.removeItem(K.data);render();return}
  const pl=e.target.closest("[data-planet]");if(pl){const id=pl.dataset.planet,o=$(".orbit");
   if(focus&&o){focus="";teinte("");o.classList.remove("focus");o.dataset.focus="";return}
   if(id==="ks")return toast("Kédougou Soleils (articles, anciens) arrive bientôt !");
