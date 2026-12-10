@@ -88,7 +88,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v70";
+const VERSION="v71";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -222,15 +222,19 @@ function pulser(){document.querySelectorAll(".beams line.pulse").forEach(l=>{if(
 function vPlanetes(){const n=nbAlertes();return`<div class="home">${orbit()}<button class="bigalert ${n?"":"zero"}" data-go="alertes"><span class="bell">!</span>Alertes${n?`<b>${n}</b>`:" · tout va bien"}</button></div>`}
 function vAlertes(){return vAccueil()}
 /* ---------- Notifications (OneSignal) ---------- */
-const OS_APP="8cec6b61-a087-4e37-98a9-90a20c0faa38";let pushEtat="?";
+const OS_APP="8cec6b61-a087-4e37-98a9-90a20c0faa38";let pushEtat="?",pushErr="";
 window.OneSignalDeferred=window.OneSignalDeferred||[];
 OneSignalDeferred.push(async OS=>{try{await OS.init({appId:OS_APP,serviceWorkerPath:"foyer-ddf-appli/sw.js",serviceWorkerParam:{scope:"/foyer-ddf-appli/"},notifyButton:{enable:false}});
- pushEtat=OS.Notifications.isPushSupported()?(OS.Notifications.permission?"on":"off"):"non";OS.Notifications.addEventListener("permissionChange",p=>{pushEtat=p?"on":"off";osLogin(1);try{render()}catch(e){}});osLogin();try{if(cfg&&data)render()}catch(e){}}catch(e){pushEtat="non"}});
+ pushEtat=OS.Notifications.isPushSupported()?(OS.Notifications.permission?"on":"off"):"non";OS.Notifications.addEventListener("permissionChange",p=>{pushEtat=p?"on":"off";osLogin(1);try{render()}catch(e){}});osLogin();try{if(cfg&&data)render()}catch(e){}}catch(e){pushEtat="err";pushErr=String(e&&e.message||e).slice(0,160);try{if(cfg&&data)render()}catch(x){}}});
 async function idPush(n){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("ddf:"+n));return"u"+[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,20)}
 function osLogin(force){try{if(!cfg||!data||!data.me||!window.OneSignal||!OneSignal.login)return;idPush(data.me.nom).then(id=>{if(force||localStorage.getItem("ddf.osid")!==id)OneSignal.login(id).then(()=>localStorage.setItem("ddf.osid",id)).catch(()=>{})})}catch(e){}}
 const iosNonInstalle=()=>/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone;
 function pushCarte(){if(pushEtat==="off")return`<button class="alert a-ko" id="pushon"><b>🔔 Active les notifications du foyer</b><span>Pour recevoir les alertes même quand l'appli est fermée : relevés, coucher, messages.</span></button>`;
- if(pushEtat==="non"&&iosNonInstalle())return`<div class="alert a-part"><b>🔔 Notifications</b><span>Pour les recevoir, ouvre l'appli depuis son icône sur l'écran d'accueil (Safari → Partager → Sur l'écran d'accueil).</span></div>`;return""}
+ if(pushEtat==="non"&&iosNonInstalle())return`<div class="alert a-part"><b>🔔 Notifications</b><span>Pour les recevoir, ouvre l'appli depuis son icône sur l'écran d'accueil (Safari → Partager → Sur l'écran d'accueil).</span></div>`;
+ if(pushEtat==="non")return`<div class="alert a-part"><b>🔔 Notifications impossibles sur ce téléphone</b><span>Il faut iPhone avec iOS 16.4 ou plus (Réglages → Général → Informations), ou un Android avec Chrome.</span></div>`;
+ if(pushEtat==="err")return`<div class="alert a-part"><b>🔔 Notifications : erreur</b><span>${esc(pushErr)}</span></div>`;
+ if(pushEtat==="?"&&PAYEUR())return`<div class="alert a-part"><b>🔔 Notifications : chargement…</b><span>Si ce message reste, vérifie ta connexion puis touche ↻ Actualiser.</span></div>`;
+ if(pushEtat==="on"&&PAYEUR())return`<div class="alert a-ok"><b>🔔 Notifications activées sur ce téléphone</b><span>Tu peux lancer testNotif dans Apps Script.</span></div>`;return""}
 function vVie(){return`<h1>Vie aux DDF</h1><p class="mut">Ce qu'on remplit chaque mois et chaque jour.</p><div class="moons">${[["paiements","Paiements","#2fa84f"],["ecoles","Écoles","#1f62d6"],["compteurs","Compteurs","#e3264a"]].map(([k,n,c])=>`<button class="moon" data-go="${k}" style="--c:${c}"><i></i>${n}</button>`).join("")}</div>`}
 function vAccueil(){
  const m=thisMonth(),jeunes=data.jeunes.filter(j=>j.part>0),out=[];
