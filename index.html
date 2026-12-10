@@ -88,7 +88,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v72";
+const VERSION="v73";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -331,7 +331,7 @@ function vServices(){
  const seul=role()==="jeune"&&!(data.equipe&&data.equipe.length);
  const cpts=data.compteurs.map(c=>{const r=releveOf(c.id,today()),y=[...data.releves].filter(x=>x.c===c.id&&x.date<today()).sort((a,b)=>a.date<b.date?1:-1)[0],[nm,ic]=CPT_NOM[c.id]||[c.nom,"•"];
   return`<div class="cpt ${/^EAU/.test(c.id)?"ceau":"celec"} ${r?"done":""}"><div class="ic">${ic}</div><b>${esc(nm)}</b><div class="mut">${y?`hier : ${nf(y.index)}`:"pas de relevé hier"}</div><input inputmode="decimal" placeholder="index ${esc(c.u)}" value="${r?esc(nf(r.index)):""}" data-rel="${esc(c.id)}" aria-label="Index ${esc(nm)}">${r?`<div class="ok">✓ Déjà relevé${r.h?" à "+esc(r.h):""}${r.par?" par "+esc(r.par):""}</div>`:""}</div>`}).join("");
- return`<div class="svwrap"><div class="svhead"><div class="mini" style="--c:#1fbf5a;--c1:#a8f5c0;--c2:#064d22"><span class="pl"><b>Services</b></span></div><div class="svtitre"><h1>Tableau des services</h1><span class="periode">${periode}</span></div></div>
+ return`<div class="svwrap"><div class="svhead"><div class="mini" data-go="accueil" role="button" aria-label="Fermer Services" style="--c:#1fbf5a;--c1:#a8f5c0;--c2:#064d22;cursor:pointer"><span class="pl"><b>Services</b></span></div><div class="svtitre"><h1>Tableau des services</h1><span class="periode">${periode}</span></div></div>
  <div class="card br" style="animation-delay:.35s">
  ${seul?`<p>Ton service en ce moment : <b>${esc(serviceDe(0,q,n))}</b></p><p class="mut">Le tableau de tout le monde arrive bientôt.</p>`:`<div class="scroll"><table class="svt"><tbody>${rows}</tbody></table></div>`}
  <details style="margin-top:10px"><summary class="mut">Services fixes</summary>${SERV_FIXES.map(([s,w])=>`<div class="row" style="justify-content:space-between;margin-top:6px"><span>${esc(s)}</span><b>${esc(w)}</b></div>`).join("")}</details></div>
