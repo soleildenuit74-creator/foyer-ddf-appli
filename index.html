@@ -87,7 +87,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v36";
+const VERSION="v37";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -195,6 +195,8 @@ function orbit(){
 function nbAlertes(){return(vAccueil().match(/class="alert a-(ko|part)"/g)||[]).length}
 function annivs(tous){const d=new Date(),k=pad(d.getDate())+"/"+pad(d.getMonth()+1),cur=ANNEE_COURANTE();
  return(data.fiches||[]).filter(f=>f.anniv===k&&!f.deces&&(tous||String(f.annees||"").includes(cur)||f.lui))}
+function annivProches(){const t=new Date();t.setHours(0,0,0,0);const cur=ANNEE_COURANTE();
+ return(data.fiches||[]).filter(f=>f.anniv&&!f.deces&&String(f.annees||"").includes(cur)).map(f=>{const[d,m]=f.anniv.split("/").map(Number);let x=new Date(t.getFullYear(),m-1,d);if(x<t)x=new Date(t.getFullYear()+1,m-1,d);return{f,x,j:Math.round((x-t)/864e5)}}).filter(a=>a.j<=7).sort((a,b)=>a.j-b.j)}
 function agesTxt(f,toi){const[o,r]=f.ages||[];if(o&&r&&o!==r)return toi?`Officiellement tu as ${o} ans, mais en réel tu as ${r} ans !`:`Officiellement ${o} ans, mais en réel ${r} ans !`;const a=r||o;return a?(toi?`Tu as ${a} ans aujourd'hui !`:`${a} ans aujourd'hui !`):""}
 function feteAnniv(){if(!cfg||!data||view!=="accueil")return;const l=annivs();if(!l.length)return;const cle="ddf.anniv."+today();if(localStorage.getItem(cle))return;localStorage.setItem(cle,1);
  const moi=l.find(f=>f.lui),noms=l.map(f=>esc(f.court||f.nom)),o=document.createElement("div");o.className="anniv";
@@ -219,6 +221,8 @@ function vAccueil(){
   out.push(`<div class="alert ${abs.length?"a-ko":"a-ok"}"><b>Connexion du jour : ${users.length-abs.length} jeunes sur ${users.length}</b><span>${abs.length?"Pas encore connectés : "+esc(abs.join(", ")):"Tout le monde s'est connecté"}</span></div>`);
   const fa=data.factures.filter(f=>!f.reglee);if(fa.length)out.push(`<button class="alert a-part" data-go="compteurs"><b>${fa.length} facture${fa.length>1?"s":""} à régler</b><span>${esc(fa.map(f=>(f.c.startsWith("EAU")?"SENEAU":"SENELEC")+" "+mlab(f.mois)+(f.echeance?" avant le "+f.echeance.split("-").reverse().slice(0,2).join("/"):"")).join(" · "))}</span></button>`)}
  {const an=annivs(PAYEUR());if(an.length)out.unshift(`<div class="alert a-ok annivA"><b>🎂 Joyeux anniversaire ${esc(an.map(f=>f.court).join(", "))} !</b><span>${an.some(f=>f.lui)?"Tout le foyer te souhaite une belle journée.":"Pense à lui souhaiter aujourd'hui."}</span></div>`)}
+ if(PAYEUR())annivProches().forEach(({f,x,j})=>{const an=String(x.getFullYear()),ok=f.annivEnvoye===an,quand=j===0?"aujourd'hui":j===1?"demain":"dans "+j+" jours";
+  out.push(`<div class="alert ${ok?"a-ok":"a-ko"} annivA"><b>🎂 Anniversaire de ${esc(f.court)} ${x.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})} (${quand})</b><span>${ok?"✓ 10 000 F envoyés pour le repas":"Organiser le repas et envoyer 10 000 F"}</span>${ok?"":`<button class="btn" data-annivok="${esc(f.nom)}" data-ay="${an}" style="margin-top:8px;min-height:40px">✓ 10 000 F envoyés</button>`}</div>`)});
  const mf=(data.fiches||[]).find(f=>f.lui);
  if(mf&&!mf.verifiee)out.unshift(`<button class="alert a-ko" data-fiche="${esc(mf.nom)}"><b>📝 Ta fiche profil t'attend</b><span>Ouvre-la, complète ce qui manque, corrige si besoin, puis touche « Ma fiche est juste ».</span></button>`);
  if(PAYEUR()&&data.fiches?.length){const nv=data.fiches.filter(f=>!f.verifiee&&!f.deces&&String(f.annees||"").includes(ANNEE_COURANTE()));if(nv.length)out.push(`<button class="alert a-part" data-go="listing"><b>${nv.length} fiche${nv.length>1?"s":""} profil pas encore vérifiée${nv.length>1?"s":""}</b><span>${esc(nv.map(f=>f.court).join(", "))}</span></button>`)}
@@ -404,6 +408,7 @@ document.addEventListener("click",async e=>{
  if(e.target.id==="insback"){inscr=false;render();scrollTo(0,0);return}
  if(e.target.id==="insphoto"){const ph=await photo(520,.62,false);if(!ph)return;if(ph.length>44000)return toast("Photo trop lourde, essaie une autre.");insPhoto=ph;$("#insph").innerHTML=`<img src="${ph}" alt="">`;return}
  const an=e.target.closest("[data-an]");if(an){anneeL=an.dataset.an;render();return}
+ const ak=e.target.closest("[data-annivok]");if(ak){push({t:"fiche",nom:ak.dataset.annivok,champs:{annivEnvoye:ak.dataset.ay}});toast("Noté : 10 000 F envoyés");return}
  const fi=e.target.closest("[data-fiche]");if(fi){ouvrirFiche(fi.dataset.fiche);return}
  const ins=e.target.closest("[data-insc]");if(ins){push({t:"inscription",ins:ins.dataset.insc,statut:ins.dataset.st});const d=(data.inscriptions||[]).find(x=>x.id===ins.dataset.insc);if(d)d.statut=ins.dataset.st;toast(ins.dataset.st==="Acceptée"?"Demande acceptée : sa fiche est créée.":"Demande refusée.");render();return}
  const ct=e.target.closest("[data-cpt]");if(ct){cptTab=ct.dataset.cpt;render();return}
