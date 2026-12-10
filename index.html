@@ -87,7 +87,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v65";
+const VERSION="v66";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -239,6 +239,9 @@ function vAccueil(){
   else if(CREA()&&m.auteur===data.me.nom){const nl=nonLus(m);if(nl.length)out.push(`<button class="alert a-part" data-go="admin"><b>📣 « ${esc(m.titre||"Message")} » : ${nl.length} pas encore lu</b><span>${esc(nl.join(", "))}</span></button>`)}});
  {const a=totalRepas(today(),"dej"),b=totalRepas(today(),"din"),c=estCuisine()&&new Date().getHours()>=11;const iv=invitesAVenir();if(iv.length&&(estCuisine()||CREA()))out.push(`<button class="alert a-part" data-go="repas"><b>🍽️ ${iv.length} repas d'invités à préparer bientôt</b><span>${esc(iv.map(x=>x.nom.slice(INV.length)+" "+x.date.split("-").reverse().slice(0,2).join("/")+" "+(x.r==="dej"?"midi":"soir")).join(" · "))}</span></button>`);
  out[c?"unshift":"push"](`<button class="alert a-ok${c?" rbig":""}" data-go="repas"><b>🍛 Repas à préparer aujourd'hui : déjeuner ${a.tot} · dîner ${b.tot}</b><span>À garder : ${a.g} au déjeuner, ${b.g} au dîner. Absent ? Mets ✕ ou +1 dans ta case.</span></button>`)}
+ {const h=new Date().getHours(),m=relevesManquants(),ct=controleur();
+  if(m.length&&ct===data.me.nom)out[h>=20?"unshift":"push"](`<button class="alert ${h>=20?"a-ko rbig":"a-part"}" data-go="services"><b>💧⚡ Relevés du soir : ${m.length} compteur${m.length>1?"s":""} sur ${data.compteurs.length} à faire</b><span>Tu es Contrôleur cette quinzaine : relève les compteurs chaque soir vers 20 h.</span></button>`);
+  else if(m.length&&CREA()&&h>=21)out.push(`<button class="alert a-ko" data-go="services"><b>💧⚡ Relevés du soir pas faits (${m.length}/${data.compteurs.length})</b><span>Contrôleur de la quinzaine : ${esc(ct||"?")}</span></button>`)}
  const mf=(data.fiches||[]).find(f=>f.lui);
  if(mf&&!mf.verifiee)out.unshift(`<button class="alert a-ko" data-fiche="${esc(mf.nom)}"><b>📝 Ta fiche profil t'attend</b><span>Ouvre-la, complète ce qui manque, corrige si besoin, puis touche « Ma fiche est juste ».</span></button>`);
  if(PAYEUR()&&data.fiches?.length){const nv=data.fiches.filter(f=>!f.verifiee&&!f.deces&&!estCaution(f)&&String(f.annees||"").includes(ANNEE_COURANTE()));if(nv.length)out.push(`<button class="alert a-part" data-go="listing"><b>${nv.length} fiche${nv.length>1?"s":""} profil pas encore vérifiée${nv.length>1?"s":""}</b><span>${esc(nv.map(f=>f.court).join(", "))}</span></button>`)}
@@ -353,6 +356,16 @@ function popCuisine(){if(!cfg||!data||!estCuisine()||new Date().getHours()<11||d
  const a=totalRepas(today(),"dej"),b=totalRepas(today(),"din"),o=document.createElement("div");o.className="anniv";
  o.innerHTML=`<div class="anniv-in" style="background:radial-gradient(circle at 50% 0,#ffb020 0,#ff6a00 50%,#5a1a00 100%)"><div class="gateau">🍛</div><h2>Repas à préparer aujourd'hui</h2><div class="rtots" style="margin:10px 0 16px"><div class="rtot"><span>Déjeuner</span><b>${a.tot}</b><small>${a.g?"dont "+a.g+" à garder":""}</small></div><div class="rtot"><span>Dîner</span><b>${b.tot}</b><small>${b.g?"dont "+b.g+" à garder":""}</small></div></div>${invitesAVenir().length?`<div class="card" style="text-align:left;margin-bottom:12px"><b>🍽️ Invités à venir</b>${listeInv(invitesAVenir())}</div>`:""}<button class="btn" data-go="repas" id="cuisok" style="width:100%">Voir la liste</button></div>`;
  o.onclick=e=>{if(e.target.id==="cuisok"||e.target===o)o.remove()};document.body.appendChild(o);return true}
+function controleur(){const eq=(data.equipe&&data.equipe.length?data.equipe:data.jeunes.map(j=>j.court)),n=Math.max(eq.length,SERVICES.length),q=quinzaine(today());return eq.find((p,i)=>serviceDe(i,q,n)===SERVICES[0])||""}
+function relevesManquants(){return(data.compteurs||[]).filter(c=>!releveOf(c.id,today()))}
+function popReleves(){if(!cfg||!data||new Date().getHours()<20||document.querySelector(".anniv")||controleur()!==data.me.nom)return false;const m=relevesManquants();if(!m.length)return false;const cle="ddf.releves."+today();if(localStorage.getItem(cle))return false;localStorage.setItem(cle,1);
+ const o=document.createElement("div");o.className="anniv";
+ o.innerHTML=`<div class="anniv-in" style="background:radial-gradient(circle at 50% 0,#3fb6ff 0,#1d4fd8 50%,#0b1440 100%)"><div class="gateau">💧⚡</div><h2>${esc(data.me.nom)}, c'est l'heure des relevés !</h2><p style="margin:8px 0 14px">Tu es <b>Contrôleur</b> cette quinzaine. Il reste <b>${m.length} compteur${m.length>1?"s":""}</b> à relever ce soir :</p><div class="card" style="text-align:left;margin-bottom:12px">${m.map(c=>{const[nm,ic]=CPT_NOM[c.id]||[c.nom,"•"];return`<div>${ic} ${esc(nm)}</div>`}).join("")}</div><button class="btn" data-go="services" id="relok" style="width:100%">Faire les relevés</button></div>`;
+ o.onclick=e=>{if(e.target.id==="relok"||e.target===o)o.remove()};document.body.appendChild(o);return true}
+function popCoucher(){if(!cfg||!data||new Date().getHours()<22||document.querySelector(".anniv")||PAYEUR())return false;const cle="ddf.coucher."+today();if(localStorage.getItem(cle))return false;localStorage.setItem(cle,1);
+ const o=document.createElement("div");o.className="anniv";
+ o.innerHTML=`<div class="anniv-in" style="background:radial-gradient(circle at 50% 0,#4b3b9a 0,#1b1450 55%,#05030f 100%)"><div class="gateau">🌙</div><h2>22 h : au lit, ${esc(data.me.nom)} !</h2><p style="margin:8px 0 16px">On pose le téléphone, on éteint la lumière.<br>Bonne nuit et à demain ✨</p><button class="btn" id="nuitok" style="width:100%">Bonne nuit 😴</button></div>`;
+ o.onclick=e=>{if(e.target.id==="nuitok"||e.target===o)o.remove()};document.body.appendChild(o);return true}
 function nonLus(m){return(data.utilisateurs||[]).map(u=>u.nom).filter(n=>n!==m.auteur&&!m.lus.includes(n))}
 function vMessages(){const ms=(data.messages||[]).slice().reverse();
  return`<div class="card msgc"><h3>📣 Créer un message</h3><p class="mut" style="margin:2px 0 8px">Il s'affiche en grand à l'ouverture de l'appli, sur chaque téléphone, jusqu'à ce que chacun touche « J'ai lu et j'ai compris ».</p>
@@ -475,7 +488,7 @@ function render0(){
  const sy=window.scrollY,sx=[...document.querySelectorAll(".tabs,.tris")].map(t=>t.scrollLeft);
  root.innerHTML=`<header><img src="logo.png" alt="Planètes" data-go="accueil" style="cursor:pointer"><div class="t" data-go="accueil" style="cursor:pointer"><b class="sn"><span class="sg">Foyer</span> <span class="sj">Saint-</span><span class="sr">Xavier</span></b><small>${esc(data.me.nom)} · ${VERSION} · <a href="#" id="out" style="color:#c9d3ea">changer</a></small></div><button id="sync"></button></header>
  <main style="${{finances:"--h1:#5fd27f",listing:"--h1:#6aa8ff",repas:"--h1:#ffc24a",paiements:"--h1:#5fd27f",ecoles:"--h1:#6aa8ff"}[view]||""}">${NAV[view]?(()=>{const par=NAV[view],nm={vie:"Vie aux DDF",accueil:"Accueil",services:"Services",cours:"Cours",admin:"Admin"}[par]||par,co=(VIEWS[par]||[])[2]||"#ff6a00";return`<button class="retour" data-go="${par}" style="--c:${co}">↩ ${nm}</button>`})():""}${VIEWS[view][1]()}</main><nav style="grid-template-columns:repeat(${navItems().length},minmax(0,1fr))">${navItems().map(([k,v])=>`<button data-go="${k}" aria-current="${k===(view==="accueil"&&focus?focus:(NAV[view]||view))}" style="--c:${v[2]}">${k==="accueil"?`<img src="logo.png" alt="">`:"<i></i>"}${v[0]}</button>`).join("")}</nav>`;
- paintSync();window.scrollTo(0,sy);document.querySelectorAll(".tabs,.tris").forEach((t,i)=>{if(sx[i])t.scrollLeft=sx[i];const b=t.querySelector("[aria-pressed=true]");if(b){const l=b.offsetLeft-t.offsetLeft,r=l+b.offsetWidth;if(l<t.scrollLeft)t.scrollLeft=l-8;else if(r>t.scrollLeft+t.clientWidth)t.scrollLeft=r-t.clientWidth+8}});setTimeout(()=>montrerMessage()||popCuisine()||feteAnniv(),700);setTimeout(pulser,50)}
+ paintSync();window.scrollTo(0,sy);document.querySelectorAll(".tabs,.tris").forEach((t,i)=>{if(sx[i])t.scrollLeft=sx[i];const b=t.querySelector("[aria-pressed=true]");if(b){const l=b.offsetLeft-t.offsetLeft,r=l+b.offsetWidth;if(l<t.scrollLeft)t.scrollLeft=l-8;else if(r>t.scrollLeft+t.clientWidth)t.scrollLeft=r-t.clientWidth+8}});setTimeout(()=>montrerMessage()||popCuisine()||popReleves()||popCoucher()||feteAnniv(),700);setTimeout(pulser,50)}
 
 /* ---------- Actions ---------- */
 function dialog(html){const d=$("#dlg");d.className="";d.innerHTML=html;d.showModal();return d}
@@ -548,6 +561,7 @@ document.addEventListener("submit",async e=>{if(e.target.id==="insf"){e.preventD
  catch(err){$("#lerr").textContent="Pas de réseau : il faut être connecté la première fois."}});
 addEventListener("online",sync);
 setInterval(()=>{if(cfg&&data)sync()},60000);
+setInterval(()=>{if(cfg&&data&&!document.hidden)try{popReleves()||popCoucher()}catch(e){}},300000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&cfg&&data)sync()});
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 
