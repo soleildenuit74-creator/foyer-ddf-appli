@@ -87,7 +87,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v35";
+const VERSION="v36";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -195,12 +195,12 @@ function orbit(){
 function nbAlertes(){return(vAccueil().match(/class="alert a-(ko|part)"/g)||[]).length}
 function annivs(tous){const d=new Date(),k=pad(d.getDate())+"/"+pad(d.getMonth()+1),cur=ANNEE_COURANTE();
  return(data.fiches||[]).filter(f=>f.anniv===k&&!f.deces&&(tous||String(f.annees||"").includes(cur)||f.lui))}
-function age(f){const y=(String(f.naissance||"").match(/(\d{4})$/)||[])[1];return y?new Date().getFullYear()-+y:0}
+function agesTxt(f,toi){const[o,r]=f.ages||[];if(o&&r&&o!==r)return toi?`Officiellement tu as ${o} ans, mais en réel tu as ${r} ans !`:`Officiellement ${o} ans, mais en réel ${r} ans !`;const a=r||o;return a?(toi?`Tu as ${a} ans aujourd'hui !`:`${a} ans aujourd'hui !`):""}
 function feteAnniv(){if(!cfg||!data||view!=="accueil")return;const l=annivs();if(!l.length)return;const cle="ddf.anniv."+today();if(localStorage.getItem(cle))return;localStorage.setItem(cle,1);
  const moi=l.find(f=>f.lui),noms=l.map(f=>esc(f.court||f.nom)),o=document.createElement("div");o.className="anniv";
  o.innerHTML=`<div class="anniv-in">${Array.from({length:26},(_,i)=>`<i style="left:${(i*37)%100}%;animation-delay:${(i%9)*.25}s;background:${["#ffd000","#ff4d5e","#1fbf5a","#3d8bff","#c13cff","#ff6a00"][i%6]}"></i>`).join("")}
  <div class="gateau">🎂</div><h2>Joyeux anniversaire${moi?"":" à"}<br><b>${moi?esc(moi.court):noms.join(" et ")}</b> !</h2>
- <p>${moi?`${age(moi)?age(moi)+" ans aujourd'hui ! ":""}Tout le foyer Saint-Xavier te souhaite une magnifique journée 🎉`:`C'est son anniversaire aujourd'hui : pense à lui souhaiter ! 🎉`}</p><button class="btn" id="annivok">Merci ! 🎉</button></div>`;
+ <p>${moi?`${agesTxt(moi,1)} Tout le foyer Saint-Xavier te souhaite une magnifique journée 🎉`:`${l.length===1?agesTxt(l[0])+" ":""}Pense à lui souhaiter ! 🎉`}</p><button class="btn" id="annivok">Merci ! 🎉</button></div>`;
  o.onclick=e=>{if(e.target.id==="annivok"||e.target===o)o.remove()};document.body.appendChild(o)}
 function vPlanetes(){const n=nbAlertes();return`<div class="home">${orbit()}<button class="bigalert ${n?"":"zero"}" data-go="alertes"><span class="bell">!</span>Alertes${n?`<b>${n}</b>`:" · tout va bien"}</button></div>`}
 function vAlertes(){return vAccueil()}
@@ -343,9 +343,9 @@ function ficheHTML(f){
   ${fr.length?`<div class="mut" style="margin:10px 0 4px">Frères et sœurs, l'aîné en haut</div><ol class="fratrie">${frLi}</ol>`:""}</div>
  <div class="card fc sco-c"><h3>🎓 Scolarisation</h3>${f.parcours?String(f.parcours).split("\n").filter(l=>l.replace(/^\s*\d{4}-\d{2}\s*[:\-–]\s*/,"").replace(/[–\s-]/g,"")).map(ecole).join(""):`<p class="mut">À compléter</p>`}${j&&j.ecole&&!String(f.parcours||"").includes(ANNEE_COURANTE())?`<div class="sco now"><span class="an">Cette année</span><div><b>${esc(j.ecole||"")}</b><small>${esc(j.classe||"")}</small></div></div>`:""}</div>
  <div class="card fc pas"><h3>⭐ Passions</h3>${f.passions?`<p style="white-space:pre-line;margin:0">${esc(f.passions)}</p>`:`<p class="mut" style="margin:0">À compléter : sport, musique, lecture, métier rêvé…</p>`}</div>
- <div class="card fc"><h3>📇 Infos</h3>${li("Naissance",f.naissance)}${li("Téléphone",f.tel)}${j?li("Chambre",j.chambre):""}</div>
+ <div class="card fc"><h3>📇 Infos</h3>${li(f.naissanceReelle?"Naissance (papiers)":"Naissance",f.naissance)}${li("Naissance réelle",f.naissanceReelle)}${li("Téléphone",f.tel)}${j?li("Chambre",j.chambre):""}</div>
  ${f.notes?`<div class="card fc"><h3>🔒 Notes (Valéry et Béa)</h3><p style="white-space:pre-line;margin:0">${esc(f.notes)}</p></div>`:""}`:`<p class="mut" style="text-align:center">La fiche complète est visible par Valéry, Béa et la personne elle-même.</p>`}</div>`}
-const CHAMPS_FICHE=[["chretien","Prénom chrétien",""],["trad","Prénom traditionnel",""],["naissance","Date de naissance","ex. 12/03/2005"],["village","Village (et distance)","ex. Bandafassi (15 km)"],["ethnie","Ethnie",""],["tel","Téléphone",""],["pere","Papa (si décédé, ajoute : dcd 2010)",""],["mere","Maman (si décédée, ajoute : dcd 2010)",""],["fratrie","Frères et sœurs, l'aîné en haut : un par ligne, avec la date de naissance","ex. Paul Tama (12/03/2001)",1],["parcours","Scolarisation : une année par ligne","ex. 2025-26 : CEM Bakary Dansokho - Kédougou – 3ème",1],["passions","Passions","sport, musique, lecture, métier rêvé…",1]];
+const CHAMPS_FICHE=[["chretien","Prénom chrétien",""],["trad","Prénom traditionnel",""],["naissance","Date de naissance administrative (sur les papiers)","ex. 12/03/2005"],["naissanceReelle","Date de naissance réelle (si différente)","ex. 02/01/2004"],["village","Village (et distance)","ex. Bandafassi (15 km)"],["ethnie","Ethnie",""],["tel","Téléphone",""],["pere","Papa (si décédé, ajoute : dcd 2010)",""],["mere","Maman (si décédée, ajoute : dcd 2010)",""],["fratrie","Frères et sœurs, l'aîné en haut : un par ligne, avec la date de naissance","ex. Paul Tama (12/03/2001)",1],["parcours","Scolarisation : une année par ligne","ex. 2025-26 : CEM Bakary Dansokho - Kédougou – 3ème",1],["passions","Passions","sport, musique, lecture, métier rêvé…",1]];
 function ficheForm(f){const ch=[...CHAMPS_FICHE,...(PAYEUR()?[["deces","Heureux au Ciel : année (laisser vide si vivant)","ex. 2023"],["notes","Notes (Valéry et Béa seulement)","",1]]:[])];
  return`<div class="fiche"><button class="fx" id="fannul" aria-label="Annuler">✕</button><h2 style="text-align:center;margin:6px 0 12px">${esc(f.court||f.nom)} : modifier</h2>
  ${ch.map(([k,l,ph,big])=>`<label class="fld"><span>${l}</span>${big?`<textarea data-ch="${k}" rows="4" placeholder="${esc(ph)}">${esc(f[k]||"")}</textarea>`:`<input data-ch="${k}" value="${esc(f[k]||"")}" placeholder="${esc(ph)}">`}</label>`).join("")}
