@@ -88,7 +88,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v76";
+const VERSION="v77";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -482,7 +482,7 @@ function vListing(){
  liste.sort((a,b)=>estResp(b)-estResp(a));
  let k=0,prev=null;
  const rows=liste.map(f=>{const[N,P]=nomsDe(f),g=cle(f)||"Non renseigné";let h="";const rg=estResp(f)?-1:estCaution(f)?99:rangClasse(classeDe(f,anneeL)),sect=triL==="classe"?(rg<0?"resp":rg===99?"caution":rg>=90?"autre":rg>=80?"etud":"foyer"):"";if(sect&&sect!==prev)h=`<h3 class="grp">${{resp:"⭐ Responsable du foyer",foyer:"🏠 Au foyer",etud:"🎓 Étudiants (vacances au foyer)",autre:"❔ Classe à préciser",caution:"🏡 Adulte vivant au foyer"}[sect]}</h3>`;prev=sect;k++;
-  const lieu=f.deces?"🕊️ Heureux au Ciel":estResp(f)?"⭐ Responsable":estCaution(f)?"🏡 "+f.roleFoyer:triL==="classe"?(/[A-Za-z0-9]/.test(classeDe(f,anneeL))?"🎓 "+classeDe(f,anneeL):""):triL==="ethnie"?(f.ethnie?"👥 "+f.ethnie:""):(vil(f)?"📍 "+vil(f):""),ag=ageDe(f);
+  const lieu=f.deces?"🕊️ Heureux au Ciel":triL==="classe"&&estResp(f)?"⭐ Responsable":triL==="classe"&&estCaution(f)?"🏡 "+f.roleFoyer:triL==="classe"?(/[A-Za-z0-9]/.test(classeDe(f,anneeL))?"🎓 "+classeDe(f,anneeL):""):triL==="ethnie"?(f.ethnie?"👥 "+f.ethnie:""):(vil(f)?"📍 "+vil(f):""),ag=ageDe(f);
   return h+`<button class="mrow${f.deces?" dcdm":""}${estResp(f)?" resp":""}" data-fiche="${esc(f.nom)}" data-q="${esc((f.nom+" "+(f.court||"")+" "+(f.trad||"")+" "+(f.autre||"")+" "+(f.village||"")+" "+(f.ethnie||"")).toLowerCase())}"><span class="num">${k}</span>${avatar(f,"avatar mav")}<span class="mn"><b>${esc(N)}</b> ${esc(P)}${f.deces?` <i>🕊️</i>`:""}</span><span class="ml">${lieu?`<em>${esc(lieu)}</em>`:""}${ag&&!f.deces?`<small>${ag} ›</small>`:"<small>›</small>"}</span></button>`}).join("");
  return`<div class="lhead"><h1>Membres DDF</h1><b class="lcount">${liste.length} membre${liste.length>1?"s":""}</b></div>
  <div class="tabs years">${ans.map(a=>`<button data-an="${a}" aria-pressed="${a===anneeL}">${a}</button>`).join("")}</div>
