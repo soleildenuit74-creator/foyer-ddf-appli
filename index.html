@@ -89,7 +89,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v82";
+const VERSION="v84";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -140,6 +140,7 @@ function applyOp(op){
  if(op.t==="pay"){data.participations=data.participations.filter(p=>!(p.jeune===op.jeune&&p.mois===op.mois));data.participations.push({jeune:op.jeune,mois:op.mois,montant:op.montant,date:op.date,wait:1})}
  if(op.t==="recu"){const f=data.frais.find(f=>f.id===op.frais);if(f){f.recu="wait";f.date=op.date}}
  if(op.t==="services")data.servicesOff=op.off;
+ if(op.t==="rotation")data.rotation={q:rotQ()+1,le:today()};
  if(op.t==="inventaire"){data.comptages=data.comptages||[];op.comptes.forEach(c=>{data.comptages=data.comptages.filter(x=>x.a!==c.a);data.comptages.push({a:c.a,n:c.n,date:today(),par:data.me.nom})})}
  if(op.t==="invArticle"){data.inventaire=data.inventaire||[];if(op.action==="add")data.inventaire.push({id:op.a,cat:op.cat,nom:op.nom,q:op.q});const a=data.inventaire.find(x=>x.id===op.a);if(a&&op.action==="q")a.q=op.q;if(op.action==="del")data.inventaire=data.inventaire.filter(x=>x.id!==op.a)}
  if(op.t==="fiche"){const f=(data.fiches||[]).find(x=>x.nom===op.nom);if(f)Object.assign(f,op.champs)}
@@ -268,6 +269,8 @@ function vAccueil(){
  {const pc=pushCarte();if(pc)out.push(pc)}
  const mf=(data.fiches||[]).find(f=>f.lui);
  if(mf&&!mf.verifiee)out.unshift(`<button class="alert a-ko" data-fiche="${esc(mf.nom)}"><b>📝 Ta fiche profil t'attend</b><span>Ouvre-la, complète ce qui manque, corrige si besoin, puis touche « Ma fiche est juste ».</span></button>`);
+ if(CREA()&&data.rotation&&!rotFaite())out.push(`<button class="alert a-ko" data-go="services"><b>🔄 Nouvelle quinzaine : fais la rotation des services</b><span>Dans Services, touche « Faire la rotation ».</span></button>`);
+ if(PAYEUR()&&ecartServices())out.push(`<button class="alert a-ko" data-go="services"><b>⚠️ Rotation des services : le compte n'est pas bon</b><span>${esc(ecartServices())}</span></button>`);
  if(data.inventaire&&data.inventaire.length&&titulaire(SV_INV)===data.me.nom&&!(data.comptages||[]).some(c=>c.date>=debutQuinz()))out.push(`<button class="alert a-ko" data-go="inventaire"><b>📦 Ton service : l'inventaire du matériel</b><span>Compte tout le matériel de la liste et enregistre-le.</span></button>`);
  if(PAYEUR()&&data.fiches?.length){const nv=data.fiches.filter(f=>!f.verifiee&&!f.deces&&!estCaution(f)&&String(f.annees||"").includes(ANNEE_COURANTE()));if(nv.length)out.push(`<button class="alert a-part" data-go="listing"><b>${nv.length} fiche${nv.length>1?"s":""} profil pas encore vérifiée${nv.length>1?"s":""}</b><span>${esc(nv.map(f=>f.court).join(", "))}</span></button>`)}
  const sr=data.frais.filter(f=>!f.recu&&(!f.mois||f.mois<=m));
@@ -321,7 +324,9 @@ function vCompteurs(){
  <h2>Ce mois-ci</h2>${mois}${PAYEUR()?`<p style="margin:6px 0 0"><a href="#" data-go="reglages" style="color:#bff5d3">Modifier les limites et les prix (Admin → Réglages)</a></p>`:""}${fac}<h2>Consommation par jour</h2>${graphe(cs,days)}
  <p class="mut" style="margin-top:12px">Les relevés du jour se font dans <a href="#" data-go="services" style="color:#bff5d3">Services</a>.</p>`}
 const bientot=(t,txt,moons="")=>`<h1>${t}</h1><p class="mut">${txt}</p>${moons}<div class="card"><b>Cette planète arrive bientôt.</b><p class="mut" style="margin:4px 0 0">On la construit ensemble, étape par étape.</p></div>`;
-const servActifs=()=>SERVICES_TOUS.filter(x=>!((data&&data.servicesOff)||[]).includes(x));
+const servFixe=sv=>((data&&data.fixes)||[]).find(x=>x.service.toLowerCase()===sv.toLowerCase());
+const servSaison=()=>SERVICES_TOUS.filter(x=>!((data&&data.servicesOff)||[]).includes(x));
+const servActifs=()=>servSaison().filter(x=>!servFixe(x));
 const SERVICES_TOUS=["Contrôleur (+ relevés)","Palmiers 1","Palmiers 2","Côté puits","Côté manguier","Extérieur : jardin + rue","Vaisselle","Eau","Table","Inventaire + présences","Salle de bain (ch. Valéry)","Nettoyage complet Case Bassari bas","Mbar nettoyage"];
 const SERV_COUL={"Contrôleur (+ relevés)":"#8b5cf6","Palmiers 1":"#1fa64a","Palmiers 2":"#4fd36f","Côté puits":"#ff8a00","Côté manguier":"#8b5a2b","Extérieur : jardin + rue":"#9acd32","Vaisselle":"#e5323f","Eau":"#2f7df6","Table":"#ff6fb5","Inventaire + présences":"#14b8a6","Salle de bain (ch. Valéry)":"#06b6d4","Nettoyage complet Case Bassari bas":"#eab308","Mbar nettoyage":"#6366f1"};
 const SERV_FIXES=[["Ménage de sa chambre + douche + WC + draps lavés chaque semaine","Tous"],["Compta + animaux","Bouky"],["Courses alimentaires","Tous, avec Bouky"]];
@@ -330,18 +335,19 @@ function finQuinzaine(d){const[y,m,j]=d.split("-").map(Number);return j<16?`${y}
 function serviceDe(i,q,n){const k=((i+q)%n+n)%n;return servActifs()[k]||"Repos"}
 const CPT_NOM={EAU_MAISON:["Eau DDF","💧"],ELEC_MAISON:["Électricité DDF","⚡"],EAU_CB:["Eau Case Bassari","💧"],ELEC_CB:["Électricité Case Bassari","⚡"]};
 function vServices(){
- const eq=(data.equipe&&data.equipe.length?data.equipe:data.jeunes.filter(j=>!j.fixe).map(j=>j.court)),n=Math.max(eq.length,servActifs().length),q=quinzaine(today());
+ const eq=(data.equipe&&data.equipe.length?data.equipe:data.jeunes.filter(j=>!j.fixe).map(j=>j.court)),n=Math.max(eq.length,servActifs().length),q=rotQ();
  const ch=finQuinzaine(today()).split("-").reverse().slice(0,2).join("/"),debut=(+today().slice(8)<16?"1er":"16")+" "+mlab(thisMonth());
  const moi=data.me.nom,[yy,mm,dd]=today().split("-").map(Number),moisL=new Date(yy,mm-1,1).toLocaleDateString("fr-FR",{month:"long"}),fin=new Date(yy,mm,0).getDate(),periode=dd<16?`1er → 15 ${moisL}`:`16 → ${fin} ${moisL}`;
  const qui=servActifs().map((sv,k)=>eq.find((p,i)=>serviceDe(i,q,n)===sv)||"–"),repos=eq.filter((p,i)=>serviceDe(i,q,n)==="Repos");
- const rows=servActifs().map((sv,k)=>`<tr class="${qui[k]===moi?"me":""}" style="--sc:${SERV_COUL[sv]||"#666"}"><td>${esc(sv)}</td><th scope="row">${esc(qui[k])}</th></tr>`).join("")+(repos.length?`<tr class="${repos.includes(moi)?"me":""}"><td class="mut">Repos</td><th scope="row" class="mut" style="white-space:normal">${esc(repos.join(", "))}</th></tr>`:"");
+ const rows=servSaison().map(sv=>{const fx=servFixe(sv),k=servActifs().indexOf(sv),w=fx?fx.court:qui[k];return`<tr class="${w===moi?"me":""}" style="--sc:${SERV_COUL[sv]||"#666"}"><td>${esc(sv)}${fx?` <small style="opacity:.8">(fixe)</small>`:""}</td><th scope="row">${esc(w)}</th></tr>`}).join("")+(repos.length?`<tr class="${repos.includes(moi)?"me":""}"><td class="mut">Repos</td><th scope="row" class="mut" style="white-space:normal">${esc(repos.join(", "))}</th></tr>`:"");
  const seul=role()==="jeune"&&!(data.equipe&&data.equipe.length);
  const cpts=data.compteurs.map(c=>{const r=releveOf(c.id,today()),y=[...data.releves].filter(x=>x.c===c.id&&x.date<today()).sort((a,b)=>a.date<b.date?1:-1)[0],[nm,ic]=CPT_NOM[c.id]||[c.nom,"•"];
   return`<div class="cpt ${/^EAU/.test(c.id)?"ceau":"celec"} ${r?"done":""}"><div class="ic">${ic}</div><b>${esc(nm)}</b><div class="mut">${y?`hier : ${nf(y.index)}`:"pas de relevé hier"}</div><input inputmode="decimal" placeholder="index ${esc(c.u)}" value="${r?esc(nf(r.index)):""}" data-rel="${esc(c.id)}" aria-label="Index ${esc(nm)}">${r?`<div class="ok">✓ Déjà relevé${r.h?" à "+esc(r.h):""}${r.par?" par "+esc(r.par):""}</div>`:""}</div>`}).join("");
  return`<div class="svwrap"><div class="svhead"><div class="mini" data-go="accueil" role="button" aria-label="Fermer Services" style="--c:#1fbf5a;--c1:#a8f5c0;--c2:#064d22;cursor:pointer"><span class="pl"><b>Services</b></span></div><div class="svtitre"><h1>Tableau des services</h1><span class="periode">${periode}</span></div></div>
- <div class="card br" style="animation-delay:.35s">
+ ${PAYEUR()&&ecartServices()?`<div class="card" style="border:1px solid #ef3d4f;background:rgba(239,61,79,.12)"><b>⚠️ ${esc(ecartServices())}</b></div>`:""}<div class="card br" style="animation-delay:.35s">
+ ${CREA()&&data.rotation?(rotFaite()?`<p class="mut" style="margin:0 0 8px">✓ Rotation faite le ${esc(data.rotation.le.slice(8)+"/"+data.rotation.le.slice(5,7))}. Prochaine : le ${+today().slice(8)<16?"16":"1er"}.</p>`:`<button class="btn" id="rotok" style="width:100%;margin-bottom:10px">🔄 Faire la rotation</button>`):""}
  ${seul?`<p>Ton service en ce moment : <b>${esc(serviceDe(0,q,n))}</b></p><p class="mut">Le tableau de tout le monde arrive bientôt.</p>`:`<div class="scroll"><table class="svt"><tbody>${rows}</tbody></table></div>`}
- <details style="margin-top:10px"><summary class="mut">Services fixes</summary>${[...SERV_FIXES,...(data.fixes||[]).map(x=>[x.service,x.court])].map(([s,w])=>`<div class="row" style="justify-content:space-between;margin-top:6px"><span>${esc(s)}</span><b>${esc(w)}</b></div>`).join("")}</details>${PAYEUR()?`<details style="margin-top:10px" ${window.svOpen?"open":""}><summary class="mut">🌦️ Services de la saison (cocher / décocher)</summary><p class="mut" style="margin:6px 0">Décoche un service hors saison (ex. Palmiers en saison des pluies) : il sort du tableau et la rotation se refait avec les autres.</p>${SERVICES_TOUS.map(x=>`<label class="row" style="gap:8px;margin-top:6px"><input type="checkbox" data-svon="${esc(x)}" ${((data.servicesOff||[]).includes(x))?"":"checked"} ${x===SERVICES_TOUS[0]?"disabled":""}> <span>${esc(x)}</span></label>`).join("")}</details>`:""}</div>
+ <details style="margin-top:10px"><summary class="mut">Services fixes</summary>${[...SERV_FIXES,...(data.fixes||[]).filter(x=>!SERVICES_TOUS.some(sv=>sv.toLowerCase()===x.service.toLowerCase())).map(x=>[x.service,x.court])].map(([s,w])=>`<div class="row" style="justify-content:space-between;margin-top:6px"><span>${esc(s)}</span><b>${esc(w)}</b></div>`).join("")}</details>${PAYEUR()?`<details style="margin-top:10px" ${window.svOpen?"open":""}><summary class="mut">🌦️ Services de la saison (cocher / décocher)</summary><p class="mut" style="margin:6px 0">Décoche un service hors saison (ex. Palmiers en saison des pluies) : il sort du tableau et la rotation se refait avec les autres.</p>${SERVICES_TOUS.map(x=>`<label class="row" style="gap:8px;margin-top:6px"><input type="checkbox" data-svon="${esc(x)}" ${((data.servicesOff||[]).includes(x))?"":"checked"} ${x===SERVICES_TOUS[0]?"disabled":""}> <span>${esc(x)}</span></label>`).join("")}</details>`:""}</div>
  <div class="br" style="animation-delay:.75s"><h2>Les 4 compteurs du jour</h2><div class="cpts">${cpts}</div><button class="btn" id="saverel" style="width:100%;margin-top:10px">Enregistrer les relevés</button>
  <button class="btn sec" data-go="inventaire" style="width:100%;margin-top:14px">📦 Inventaire du matériel</button><p class="mut" style="margin-top:12px"><a href="#" data-go="compteurs" style="color:#bff5d3">Consommations et factures (Vie aux DDF)</a></p></div></div>`}
 const MATIERES=["Français","Mathématiques","Histoire-Géo","Philosophie","Anglais","Espagnol","SVT","Physique-Chimie","Électricité / Techno","Économie","Autre"];
@@ -429,7 +435,10 @@ function popCuisine(){if(!cfg||!data||!estCuisine()||new Date().getHours()<11||d
  const a=totalRepas(today(),"dej"),b=totalRepas(today(),"din"),o=document.createElement("div");o.className="anniv";
  o.innerHTML=`<div class="anniv-in" style="background:radial-gradient(circle at 50% 0,#ffb020 0,#ff6a00 50%,#5a1a00 100%)"><div class="gateau">🍛</div><h2>Repas à préparer aujourd'hui</h2><div class="rtots" style="margin:10px 0 16px"><div class="rtot"><span>Déjeuner</span><b>${a.tot}</b><small>${a.g?"dont "+a.g+" à garder":""}</small></div><div class="rtot"><span>Dîner</span><b>${b.tot}</b><small>${b.g?"dont "+b.g+" à garder":""}</small></div></div>${invitesAVenir().length?`<div class="card" style="text-align:left;margin-bottom:12px"><b>🍽️ Invités à venir</b>${listeInv(invitesAVenir())}</div>`:""}<button class="btn" data-go="repas" id="cuisok" style="width:100%">Voir la liste</button></div>`;
  o.onclick=e=>{if(e.target.id==="cuisok"||e.target===o)o.remove()};document.body.appendChild(o);return true}
-function titulaire(sv){const eq=(data.equipe&&data.equipe.length?data.equipe:data.jeunes.filter(j=>!j.fixe).map(j=>j.court)),n=Math.max(eq.length,servActifs().length),q=quinzaine(today());return eq.find((p,i)=>serviceDe(i,q,n)===sv)||""}
+function titulaire(sv){const eq=(data.equipe&&data.equipe.length?data.equipe:data.jeunes.filter(j=>!j.fixe).map(j=>j.court)),n=Math.max(eq.length,servActifs().length),q=rotQ();return eq.find((p,i)=>serviceDe(i,q,n)===sv)||""}
+const rotQ=()=>data.rotation&&isFinite(data.rotation.q)?data.rotation.q:quinzaine(today());
+const rotFaite=()=>!!(data.rotation&&data.rotation.le>=debutQuinz());
+function ecartServices(){const eq=(data.equipe&&data.equipe.length?data.equipe:data.jeunes.filter(j=>!j.fixe).map(j=>j.court)),ns=servActifs().length,np=eq.length;if(np===ns||!(data.equipe&&data.equipe.length))return"";return np>ns?`${np} prénoms pour ${ns} services : ${np-ns} personne${np-ns>1?"s":""} au repos. Ajoute un service, coche-en un hors saison, ou mets un « Service fixe » à quelqu'un.`:`${np} prénoms pour ${ns} services : ${ns-np} service${ns-np>1?"s":""} sans personne. Décoche un service hors saison, ou retire un « Service fixe ».`}
 const SV_INV="Inventaire + présences";
 const debutQuinz=()=>today().slice(0,8)+(+today().slice(8)<16?"01":"16");
 const peutCompter=()=>CREA()||titulaire(SV_INV)===data.me.nom;
@@ -442,7 +451,7 @@ function vInventaire(){const inv=data.inventaire||[],cps={};(data.comptages||[])
  ${cats.map(ct=>`<div class="card"><h3 style="margin-top:0">${esc(ct)}</h3>${inv.filter(a=>(a.cat||"Divers")===ct).map(ligne).join("")}</div>`).join("")||`<div class="card"><p class="mut" style="margin:0">La liste est vide pour l'instant.</p></div>`}
  ${invEdit&&PAYEUR()?`<div class="card"><h3 style="margin-top:0">➕ Ajouter un article</h3><label>Catégorie<input id="iacat" list="iacats" placeholder="ex. Vaisselle"></label><datalist id="iacats">${cats.map(c=>`<option value="${esc(c)}">`).join("")}</datalist><label>Article<input id="ianom" placeholder="ex. Marmite grande"></label><label>Quantité attendue<input id="iaq" inputmode="numeric" placeholder="ex. 2"></label><button class="btn" id="iaok" style="width:100%;margin-top:8px">Ajouter</button></div>`:""}
  ${peut&&!invEdit&&inv.length?`<button class="btn" id="invok" style="width:100%;margin-top:6px">Enregistrer l'inventaire</button>`:""}`}
-function controleur(){const eq=(data.equipe&&data.equipe.length?data.equipe:data.jeunes.filter(j=>!j.fixe).map(j=>j.court)),n=Math.max(eq.length,servActifs().length),q=quinzaine(today());return eq.find((p,i)=>serviceDe(i,q,n)===servActifs()[0])||""}
+function controleur(){const eq=(data.equipe&&data.equipe.length?data.equipe:data.jeunes.filter(j=>!j.fixe).map(j=>j.court)),n=Math.max(eq.length,servActifs().length),q=rotQ();return eq.find((p,i)=>serviceDe(i,q,n)===servActifs()[0])||""}
 function relevesManquants(){return(data.compteurs||[]).filter(c=>!releveOf(c.id,today()))}
 function popReleves(force){if(!cfg||!data||(!force&&new Date().getHours()<20)||document.querySelector(".anniv")||controleur()!==data.me.nom)return false;const m=relevesManquants();if(!m.length)return false;const cle="ddf.releves."+today();if(!force&&localStorage.getItem(cle))return false;localStorage.setItem(cle,1);
  const o=document.createElement("div");o.className="anniv";
@@ -613,6 +622,7 @@ document.addEventListener("click",async e=>{
  const fi=e.target.closest("[data-fiche]");if(fi){ouvrirFiche(fi.dataset.fiche);return}
  const ins=e.target.closest("[data-insc]");if(ins){push({t:"inscription",ins:ins.dataset.insc,statut:ins.dataset.st});const d=(data.inscriptions||[]).find(x=>x.id===ins.dataset.insc);if(d)d.statut=ins.dataset.st;toast(ins.dataset.st==="Acceptée"?"Demande acceptée : sa fiche est créée.":"Demande refusée.");render();return}
  const ct=e.target.closest("[data-cpt]");if(ct){cptTab=ct.dataset.cpt;render();return}
+ if(e.target.id==="rotok"){const ec=ecartServices();if(ec)return toast("Rotation impossible : "+ec);if(rotFaite())return toast("La rotation est déjà faite pour cette quinzaine.");if(!confirm("Faire la rotation ? Tout le monde descend d'une ligne, le dernier devient Contrôleur."))return;push({t:"rotation"});toast("Rotation faite ✓");return}
  if(e.target.id==="invmod"){invEdit=!invEdit;render();return}
  if(e.target.id==="invok"){const comptes=[...document.querySelectorAll("[data-inv]")].filter(x=>x.value.trim()!=="").map(x=>({a:x.dataset.inv,n:+x.value.replace(",",".")})).filter(c=>isFinite(c.n));if(!comptes.length)return toast("Note au moins un nombre.");push({t:"inventaire",comptes});toast("Inventaire enregistré ✓");return}
  const idl=e.target.closest("[data-invdel]");if(idl){const a=(data.inventaire||[]).find(x=>x.id===idl.dataset.invdel);if(a&&confirm(`Supprimer « ${a.nom} » de la liste ?`))push({t:"invArticle",action:"del",a:a.id});return}
