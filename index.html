@@ -43,7 +43,7 @@ header img{width:42px;height:42px;object-fit:contain}
 header .t{margin-right:auto}
 header .t b{font-family:Vicasso,sans-serif;font-weight:400;font-size:19px;display:block;line-height:1}
 header .t small{font-size:13px;color:#c9d3ea}
-#sync{border:0;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;min-height:36px;background:rgba(34,179,94,.25);color:#bff5d3}
+#sync{border:0;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:800;min-height:36px;background:linear-gradient(135deg,#ff8ac6,#ff4fa3);color:#fff;box-shadow:0 0 14px rgba(255,79,163,.45);text-shadow:0 1px 2px rgba(0,0,0,.25)}
 #sync.off{background:var(--part)}#sync.err{background:var(--ko)}
 main{padding:12px 16px 96px;max-width:900px;margin:0 auto}
 nav{position:fixed;bottom:0;left:0;right:0;z-index:5;background:rgba(5,5,15,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
@@ -89,7 +89,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v86";
+const VERSION="v87";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -171,7 +171,7 @@ async function actualiser(){
 function paintSync(){const b=$("#sync");if(!b)return;
  const off=lastErr==="hors connexion",n=queue.length;
  b.className=off?"off":lastErr?"err":"";
- b.textContent=syncing?"Envoi…":off?`Hors connexion${n?` · ${n} en attente`:""}`:lastErr?"Erreur":n?`${n} en attente`:"↻ Actualiser";b.title=lastOk?"Dernière mise à jour "+lastOk:"";}
+ b.textContent=syncing?"Mise à jour…":off?`Hors connexion${n?` · ${n} en attente`:""}`:lastErr?"Erreur":n?`${n} en attente`:"↻ Actualiser";b.title=lastOk?"Dernière mise à jour "+lastOk:"";}
 
 /* ---------- Photos : réduites avant envoi ---------- */
 function photo(max=1280,q=.7,cam=true,maxLen=0){return new Promise(res=>{const i=document.createElement("input");i.type="file";i.accept="image/*";if(cam)i.capture="environment";i.style.cssText="position:fixed;left:-999px;opacity:0";document.body.appendChild(i);
