@@ -6,6 +6,7 @@ self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Pr
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  if (u.pathname.indexOf('/paroisse/') >= 0) return; // l'appli de la paroisse a sa propre mémoire
   if (u.pathname.endsWith('version.json')) return; // toujours le vrai réseau // les échanges avec Google passent directement
   // Réseau d'abord, mais si le réseau traîne plus de 4 s, on ouvre la copie gardée sur le téléphone.
   const key = u.origin + u.pathname;
