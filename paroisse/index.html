@@ -197,7 +197,7 @@ setTimeout(() => { if (!navigator.onLine) return; fetch("index.html?v=" + Date.n
 // Date bien visible pour les messages du Père : « Aujourd'hui », « Hier » ou « Mardi 15 décembre »
 const dateMsg = d => { const p = String(d || "").split(" ")[0].split("/"); if (p.length < 3) return esc(d || ""); const t = new Date(+p[2], +p[1] - 1, +p[0]), j = new Date(); j.setHours(0, 0, 0, 0); const n = Math.round((j - t) / 864e5);
   if (n === 0) return "Aujourd'hui"; if (n === 1) return "Hier"; const J = ["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"][t.getDay()], M = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"][t.getMonth()];
-  return J + " " + t.getDate() + " " + M + (t.getFullYear() !== j.getFullYear() ? " " + t.getFullYear() : ""); };
+  return J + " " + t.getDate() + " " + M + " " + t.getFullYear(); };
 const VUS_K = "psj_vus2";
 const lireVus = () => { try { return JSON.parse(localStorage.getItem(VUS_K) || "null"); } catch (er) { return null; } };
 const ecrireVus = v => { try { localStorage.setItem(VUS_K, JSON.stringify(v)); } catch (er) {} };
@@ -289,7 +289,7 @@ const accueilMsg = () => data.messages.find(estAccueil);
 const relInfo = tel => { const v = relFait[chif(tel)]; if (!v) return { n: 0, t: 0 }; if (typeof v == "number") return { n: 1, t: v }; if (v === true) return { n: 1, t: Date.now() }; return { n: v.n || 1, t: v.t || 0 }; };
 const jourR = d => "R" + d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
 let vuePrec = "accueil";
-const MA_VERSION = 396;
+const MA_VERSION = 397;
 const lienRecharge = () => versionAdmin && versionAdmin.adresse ? versionAdmin.adresse + "?cle=" + encodeURIComponent(codeAdmin) + (moi ? "&tel=" + encodeURIComponent(moi.tel) : "") : "";
 const autoNav = () => { if (!enRetard() || !lienRecharge() || apercu || essai || window.__vNav) return; let dej = 0; try { dej = Date.now() - Number(sessionStorage.getItem("psj_vnav") || 0) < 300000; sessionStorage.setItem("psj_vnav", String(Date.now())); } catch (er) {} if (dej) return; window.__vNav = 1; try { window.open(lienRecharge(), "_top"); } catch (er) {} };
 const enRetard = () => { if (!versionAdmin) return false; const m = String(versionAdmin.version || "").match(/-v(\d+)/i); return m && +m[1] !== MA_VERSION; };
