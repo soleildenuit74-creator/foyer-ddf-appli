@@ -283,7 +283,7 @@ const accueilMsg = () => data.messages.find(estAccueil);
 const relInfo = tel => { const v = relFait[chif(tel)]; if (!v) return { n: 0, t: 0 }; if (typeof v == "number") return { n: 1, t: v }; if (v === true) return { n: 1, t: Date.now() }; return { n: v.n || 1, t: v.t || 0 }; };
 const jourR = d => "R" + d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
 let vuePrec = "accueil";
-const MA_VERSION = 391;
+const MA_VERSION = 392;
 const lienRecharge = () => versionAdmin && versionAdmin.adresse ? versionAdmin.adresse + "?cle=" + encodeURIComponent(codeAdmin) + (moi ? "&tel=" + encodeURIComponent(moi.tel) : "") : "";
 const autoNav = () => { if (!enRetard() || !lienRecharge() || apercu || essai || window.__vNav) return; let dej = 0; try { dej = Date.now() - Number(sessionStorage.getItem("psj_vnav") || 0) < 300000; sessionStorage.setItem("psj_vnav", String(Date.now())); } catch (er) {} if (dej) return; window.__vNav = 1; try { window.open(lienRecharge(), "_top"); } catch (er) {} };
 const enRetard = () => { if (!versionAdmin) return false; const m = String(versionAdmin.version || "").match(/-v(\d+)/i); return m && +m[1] !== MA_VERSION; };
