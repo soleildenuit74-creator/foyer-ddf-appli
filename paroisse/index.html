@@ -273,7 +273,7 @@ const accueilMsg = () => data.messages.find(estAccueil);
 const relInfo = tel => { const v = relFait[chif(tel)]; if (!v) return { n: 0, t: 0 }; if (typeof v == "number") return { n: 1, t: v }; if (v === true) return { n: 1, t: Date.now() }; return { n: v.n || 1, t: v.t || 0 }; };
 const jourR = d => "R" + d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
 let vuePrec = "accueil";
-const MA_VERSION = 385;
+const MA_VERSION = 386;
 const lienRecharge = () => versionAdmin && versionAdmin.adresse ? versionAdmin.adresse + "?cle=" + encodeURIComponent(codeAdmin) + (moi ? "&tel=" + encodeURIComponent(moi.tel) : "") : "";
 const autoNav = () => { if (!enRetard() || !lienRecharge() || apercu || essai || window.__vNav) return; let dej = 0; try { dej = Date.now() - Number(sessionStorage.getItem("psj_vnav") || 0) < 300000; sessionStorage.setItem("psj_vnav", String(Date.now())); } catch (er) {} if (dej) return; window.__vNav = 1; try { window.open(lienRecharge(), "_top"); } catch (er) {} };
 const enRetard = () => { if (!versionAdmin) return false; const m = String(versionAdmin.version || "").match(/-v(\d+)/i); return m && +m[1] !== MA_VERSION; };
@@ -472,7 +472,7 @@ const V = {
     const tete = `<div class="bl1 tete">${back("admin", "Admin")}<h2 style="font-size:clamp(18px,5.5vw,24px)">📥 Messages des paroissiens</h2><span></span></div>`;
     if (demL === null) return tete + `<p class="hint">Chargement…</p>`;
     if (demErr) return tete + `<div class="err">⚠️ ${esc(demErr)}</div>`;
-    const L = demL.filter(d => !/trait/i.test(d.statut));
+    const L = demL.filter(d => !/trait|transmise/i.test(d.statut));
     return tete + (L.length ? L.map(d => { const pourPere = /^\[DEMANDE/.test(d.texte), t = d.texte.replace(/^\[[^\]]*\]\s*/, "");
       return `<div class="carte" style="padding:10px 12px;margin-bottom:12px"><p style="margin:0 0 2px;font-weight:800;color:${pourPere ? "var(--rose)" : "var(--or)"}">${pourPere ? "✉️ Pour le Père Henry" : "💡 Remarque pour toi"}</p>
         <p class="sub" style="margin:0 0 6px">${esc(d.pre)} ${esc(String(d.nom).toUpperCase())} · ${esc(d.date)}</p>
@@ -487,8 +487,8 @@ const V = {
         ${pere && !/transmise/i.test(d.statut) ? `<button class="btn" data-dmsuivre="${d.ligne}" data-qui="${esc(d.pre + " " + String(d.nom).toUpperCase())}" data-tel="${esc(d.tel)}" style="background:linear-gradient(135deg,#ffe066,#ffc21a);color:#d00000;font-weight:900;margin:0;grid-column:1 / -1"><span class="i">📥</span>Transmettre au Père (dans son espace)</button>` : ""}
         ${d.tel ? `<button class="btn" data-wam="${esc(d.tel)}" data-txt="${esc("Bonjour " + pre1(d.pre) + ", ")}" style="background:#1f1f1f;color:var(--wa);border-color:var(--wa);margin:0"><span class="i">💬</span>Répondre</button>` : ""}
         <button class="btn" data-dmfait="${d.ligne}" style="background:#1f1f1f;color:var(--vert);border-color:var(--vert);margin:0"><span class="i">📁</span>Terminé pour moi</button></div></div>`; }).join("") : `<div class="ok">✅ Aucune demande en attente.</div>`)
-      + (() => { const n = demL.filter(d => /trait/i.test(d.statut)).length; return n ? `<div class="histb"><button class="btn" data-go="histo" style="background:#1f1f1f;color:var(--or);border-color:var(--or)"><span class="i">📜</span>Historique des demandes</button></div>` : ""; })(); },
-  histo: () => { const tete = `<div class="bl1 tete">${back("demandes", "Demandes")}<h2>📜 Historique</h2><span></span></div>`; if (!demL) return tete + `<p class="hint">Chargement…</p>`; const H = demL.filter(d => /trait/i.test(d.statut));
+      + (() => { const n = demL.filter(d => /trait|transmise/i.test(d.statut)).length; return n ? `<div class="histb"><button class="btn" data-go="histo" style="background:#1f1f1f;color:var(--or);border-color:var(--or)"><span class="i">📜</span>Historique des demandes</button></div>` : ""; })(); },
+  histo: () => { const tete = `<div class="bl1 tete">${back("demandes", "Demandes")}<h2>📜 Historique</h2><span></span></div>`; if (!demL) return tete + `<p class="hint">Chargement…</p>`; const H = demL.filter(d => /trait|transmise/i.test(d.statut));
     return tete + `<p class="hint" style="margin:0 0 10px">Touche une demande pour la relire et comparer quand elle a été reçue et transmise à la mission. Toutes les heures sont à l'heure du Sénégal.</p>` + (H.length ? H.map(d => { const pourPere = /^\[DEMANDE/.test(d.texte), t = d.texte.replace(/^\[[^\]]*\]\s*/, ""), tr = partSt(d.statut, "Transmise"), tt = partSt(d.statut, "Trait");
         return `<details class="carte" style="padding:8px 12px;margin-bottom:8px"><summary style="cursor:pointer;font-weight:800;list-style:none"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="min-width:0">${(() => { const m = String(d.date).match(/(\d{2})\/(\d{2})\/(\d{4})/); return m ? `<span class="puce" style="font-size:12px;padding:2px 7px;margin-right:6px;vertical-align:2px">${+m[1]} ${MC[+m[2] - 1]}</span>` : ""; })()}${pourPere ? "✉️" : "💡"} ${esc(d.pre)} ${esc(String(d.nom).toUpperCase())}</span><span style="flex:none;color:var(--or);text-align:right;max-width:45%">${esc(sujetFinal(d))}</span></span></summary>
           <p class="sub" style="margin:10px 0 4px">${pourPere ? "Sa demande" : "Sa remarque"}${d.corrige ? " (telle que tu l'as corrigée)" : ""} :</p>
