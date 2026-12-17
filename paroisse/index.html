@@ -221,11 +221,12 @@ const doublons = m => { if (!codeAdmin) return []; const n = normN(m.nom), p = n
     const dx = normDate(x.nais), deuxDates = d && dx && /^\d{4}-/.test(d) && /^\d{4}-/.test(dx) && !/^1900/.test(d) && !/^1900/.test(dx), datesDiff = deuxDates && d !== dx;
     return (memeNom && memeNais) || (memePre && memeNais) || (memeNom && memePre && !datesDiff) || nums(x).some(t => mesN.indexOf(t) >= 0); }); };
 // Pour l'administrateur : chaque information manquante apparaît sur une ligne à fond rouge
-const manquesAdmin = m => { if (!codeAdmin || estPretre(m)) return ""; const L = [], nd = normDate(m.nais);
+const manquesAdmin = m => { if (!codeAdmin) return ""; const L = [], nd = normDate(m.nais), pr = estPretre(m);
   if (!String(m.q || "").trim()) L.push("📍 Quartier : manquant");
   if (!String(cebDe(m) || "").trim()) L.push("⛪ CEB : manquante");
   if (!String(m.prof || "").trim()) L.push("💼 Profession : manquante");
-  if (!String(m.mouv || "").trim()) L.push("🙌 Mouvements : non renseignés");
+  if (!pr && !String(m.mouv || "").trim()) L.push("🙌 Mouvements : non renseignés");
+  if (pr && sansNais(m)) L.push("🎂 Date de naissance : manquante");
   if (!String(m.bap || "").trim()) L.push("💧 Baptême : non renseigné");
   if (!m.photo) L.push("📸 Photo : manquante");
   const D = doublons(m).map(x => `<br><button class="tab" data-voirdbl="${esc(x.tel)}" style="background:#6a1b9a;color:#fff;border-color:#e1bee7;font-weight:800;margin:4px 0">👥 Doublon possible : ${esc(x.pre)} ${esc(String(x.nom).toUpperCase())} (${esc(telAff(x.tel))}) › voir</button>`).join("");
@@ -311,7 +312,7 @@ const accueilMsg = () => data.messages.find(estAccueil);
 const relInfo = tel => { const v = relFait[chif(tel)]; if (!v) return { n: 0, t: 0 }; if (typeof v == "number") return { n: 1, t: v }; if (v === true) return { n: 1, t: Date.now() }; return { n: v.n || 1, t: v.t || 0 }; };
 const jourR = d => "R" + d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
 let vuePrec = "accueil";
-const MA_VERSION = 412;
+const MA_VERSION = 413;
 const lienRecharge = () => versionAdmin && versionAdmin.adresse ? versionAdmin.adresse + "?cle=" + encodeURIComponent(codeAdmin) + (moi ? "&tel=" + encodeURIComponent(moi.tel) : "") : "";
 const autoNav = () => { if (!enRetard() || !lienRecharge() || apercu || essai || window.__vNav) return; let dej = 0; try { dej = Date.now() - Number(sessionStorage.getItem("psj_vnav") || 0) < 300000; sessionStorage.setItem("psj_vnav", String(Date.now())); } catch (er) {} if (dej) return; window.__vNav = 1; try { window.open(lienRecharge(), "_top"); } catch (er) {} };
 const enRetard = () => { if (!versionAdmin) return false; const m = String(versionAdmin.version || "").match(/-v(\d+)/i); return m && +m[1] !== MA_VERSION; };
