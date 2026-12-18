@@ -1,5 +1,5 @@
 // Garde l'appli de la paroisse sur le téléphone pour qu'elle s'ouvre même sans réseau.
-const V = 'paroisse-v419';
+const V = 'paroisse-v420';
 const FICHIERS = ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FICHIERS))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.indexOf('paroisse-') === 0 && k !== V).map(k => caches.delete(k))))); self.clients.claim(); });
