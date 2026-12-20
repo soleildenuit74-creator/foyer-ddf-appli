@@ -97,7 +97,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v104";
+const VERSION="v105";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -693,9 +693,10 @@ document.addEventListener("click",async e=>{
   lus.forEach(({c,pr,sj,sm})=>{if([pr,sj,sm].some(isNaN))return;if(pr!==c.prix||sj!==c.sj||sm!==c.sm){push({t:"param",c:c.id,prix:pr,sj,sm});n++}});
   toast(n?"Limites enregistrées":"Rien n'a changé");return}
  if(e.target.id==="addfac"){const d=dialog(`<h3>Nouvelle facture ${cptTab==="EAU"?"SENEAU 💧":"SENELEC ⚡"}</h3>
-  <label for="fm">Mois concerné</label><input id="fm" type="month" value="${thisMonth()}"><label for="fa">Montant (F)</label><input id="fa" inputmode="numeric"><label for="fe">À payer avant le</label><input id="fe" type="date">
+  <label for="fm">Mois concerné</label><input id="fm" type="month" value="${thisMonth()}"><label for="fa">Montant total à payer (F), taxes et location comprises</label><input id="fa" inputmode="numeric"><label for="fq">Consommation facturée (${cptTab==="EAU"?"m³":"kWh"}), écrite sur la facture</label><input id="fq" inputmode="decimal" placeholder="ex. ${cptTab==="EAU"?"45":"380"}"><p class="mut" style="font-size:.8rem;margin:4px 0 0">Le prix tout compris est recalculé tout seul : montant ÷ consommation.</p><label for="fe">À payer avant le</label><input id="fe" type="date">
   <div class="row" style="margin-top:14px"><button class="btn" id="fok">Prendre la photo et enregistrer</button><button class="btn sec" id="fcx">Annuler</button></div>`);
-  d.onclick=async ev=>{if(ev.target.id==="fcx")d.close();if(ev.target.id==="fok"){const o={t:"facture",c:cptTab==="EAU"?"EAU_MAISON":"ELEC_MAISON",mois:d.querySelector("#fm").value,montant:+(d.querySelector("#fa").value.replace(/\D/g,""))||0,echeance:d.querySelector("#fe").value};if(!o.montant)return toast("Indique le montant.");d.close();o.photo=await photo();if(!o.photo)return toast("Photo obligatoire.");push(o)}};return}
+  d.onclick=async ev=>{if(ev.target.id==="fcx")d.close();if(ev.target.id==="fok"){const o={t:"facture",c:cptTab==="EAU"?"EAU_MAISON":"ELEC_MAISON",mois:d.querySelector("#fm").value,montant:+(d.querySelector("#fa").value.replace(/\D/g,""))||0,echeance:d.querySelector("#fe").value};if(!o.montant)return toast("Indique le montant.");const q=parseFloat(d.querySelector("#fq").value.replace(/\s/g,"").replace(",","."));d.close();o.photo=await photo();if(!o.photo)return toast("Photo obligatoire.");push(o);
+   if(q>0&&PAYEUR()){const c=data.compteurs.find(x=>x.id===o.c);if(c){const np=Math.round(o.montant/q*100)/100,fr=(c.sm||0)*(c.prix||0),sm=np>0?Math.round(fr/np*1000)/1000:c.sm;push({t:"param",c:c.id,prix:np,sj:c.sj,sm});toast(`Nouveau prix tout compris : ${nf(np)} F par ${c.u}. La limite reste à ${F(fr)}.`)}}}};return}
  const rg=e.target.closest("[data-regler]");
  if(rg){const ph=await photo();if(!ph)return;push({t:"regler",facture:rg.dataset.regler,photo:ph,date:today()});return}});
 const FOCUSP=["vie","cours","admin"];
