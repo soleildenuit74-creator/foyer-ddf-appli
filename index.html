@@ -101,7 +101,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v141";
+const VERSION="v142";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -692,7 +692,7 @@ let ficheOuv="";function ouvrirFiche(nom){ficheOuv=nom;const f=fichesDe().find(x
   if(ev.target.id==="fedit"){d.innerHTML=ficheForm(ff());return}
   if(ev.target.id==="fannul"){d.innerHTML=ficheHTML(ff());return}
   if(ev.target.id==="fsave"){const ch={};d.querySelectorAll("[data-ch]").forEach(i=>{const v=i.value.trim();if(v!==String(ff()[i.dataset.ch]||""))ch[i.dataset.ch]=v});if(Object.keys(ch).length)push({t:"fiche",nom,champs:ch});d.innerHTML=ficheHTML(ff());toast(Object.keys(ch).length?"Fiche enregistrée":"Rien n'a changé");return}
-  if(ev.target.id==="fphoto"){const ph=await photo(560,.7,false,42000);if(!ph)return;if(ph.length>44000)return toast("Photo trop lourde, essaie une autre.");push({t:"fiche",nom,champs:{photo:ph}});const ff=data.fiches.find(x=>x.nom===nom);if(ff)ff.photo=ph;d.innerHTML=ficheHTML(ff)}}}
+  if(ev.target.id==="fphoto"||(ev.target.closest("div.fphoto")&&data.fiches?.length&&(PAYEUR()||ff()?.lui))){const ph=await photo(560,.7,false,42000);if(!ph)return;if(ph.length>44000)return toast("Photo trop lourde, essaie une autre.");push({t:"fiche",nom,champs:{photo:ph}});const ff=data.fiches.find(x=>x.nom===nom);if(ff)ff.photo=ph;d.innerHTML=ficheHTML(ff)}}}
 const NAV={repas:"vie",finances:"vie",listing:"vie",paiements:"vie",ecoles:"vie",compteurs:"vie",finances:"vie",listing:"vie",alertes:"accueil",philo:"cours",francais:"cours",histoire:"cours",messages:"admin",inscriptions:"admin",reglages:"admin",resultats:"admin",dossiers:"admin",inventaire:"services"};
 const VIEWS={accueil:["Accueil",vPlanetes,"#f2b705"],alertes:["Alertes",vAlertes,"#ef3d4f",1],vie:["Vie DDF",vVie,"#ff6a00"],services:["Services",vServices,"#1fbf5a"],cours:["Cours",vCours,"#ffe000"],admin:["Admin",vAdmin,"#c13cff",()=>!CREA()],repas:["Repas",vRepas,"#ffb020",1],paiements:["Paiements",vPaiements,"#2fa84f",1],finances:["Finances",vFinances,"#2fa84f",1],listing:["Listing",vListing,"#3d8bff",1],ecoles:["Écoles",vEcoles,"#1f62d6",1],compteurs:["Compteurs",vCompteurs,"#e3264a",1],philo:["Philo",()=>vMatiere("philo"),"#c13cff",1],francais:["Français",()=>vMatiere("francais"),"#3d8bff",1],histoire:["Histoire",()=>vMatiere("histoire"),"#e3264a",1],messages:["Messages",()=>CREA()?`<h1>Messages</h1>`+vMessages():"","#ff6fb5",1],inscriptions:["Inscriptions",()=>PAYEUR()?`<h1>Demandes d'entrée au foyer</h1>`+vDemandes():"","#3d8bff",1],inventaire:["Inventaire",vInventaire,"#14b8a6",1],resultats:["Résultats scolaires",()=>PAYEUR()?vResultats():"","#1fa64a",1],reglages:["Limites eau élec",()=>PAYEUR()?`<h1>Limites eau / électricité</h1>`+vParams():"","#14b8a6",1],dossiers:["Dossiers",()=>PAYEUR()?vDossiers():"","#ffb020",1]};
 let inscr=false;
