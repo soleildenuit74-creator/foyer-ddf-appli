@@ -101,7 +101,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v122";
+const VERSION="v123";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -264,6 +264,7 @@ function vAccueil(){
  if(role()==="jeune"){const j=data.jeunes[0];
   if(j&&j.part){const s=cellState(j,m)[0];out.push(`<button class="alert ${s==="c-ok"?"a-ok":"a-ko"}" data-go="paiements"><b>Participation de ${mlab(m)} : ${s==="c-ok"?"payée":"pas encore payée"}</b><span>${F(j.part)} à remettre à Bouky</span></button>`)}}
  else out.push(`<button class="alert ${nonPay.length?"a-ko":"a-ok"}" data-go="paiements"><b>${nonPay.length?nonPay.length+" participations de "+mlab(m)+" pas encore payées":"Toutes les participations de "+mlab(m)+" sont payées"}</b><span>${esc(nonPay.map(j=>j.court).join(", "))}</span></button>`);
+ if((data.inventaire||[]).length){const ie=invEcheance(),ko=alerteInv();out.push(`<button class="alert ${ko?"a-ko":"a-ok"}" data-go="inventaire"><b>${ko?"📦 Inventaire pas fait depuis le "+ie.slice(8)+"/"+ie.slice(5,7):"📦 Inventaire à jour"}</b><span>${ko?"À faire par "+esc(delegueInv()||titulaire(SV_INV)||"le responsable"):"Prochain : le "+invEcheances().map(x=>+x.slice(8)).filter(d=>d>+today().slice(8)).concat(["16 ou 1er"])[0]}</span></button>`)}
  const manq=data.compteurs.filter(c=>!releveOf(c.id,today()));
  out.push(`<button class="alert ${manq.length?"a-ko":"a-ok"}" data-go="compteurs"><b>${manq.length?"Relevés d'aujourd'hui : "+manq.length+" à faire":"Relevés d'aujourd'hui faits"}</b><span>${esc(manq.map(c=>c.nom).join(", "))}</span></button>`);
  data.compteurs.forEach(c=>{const y=addDays(today(),-1),a=releveOf(c.id,y),b=releveOf(c.id,addDays(y,-1));if(a&&b&&a.index-b.index>c.sj)out.push(`<button class="alert a-part" data-go="compteurs"><b>${esc(c.nom)} : ${nf(a.index-b.index)} ${esc(c.u)} hier</b><span>au-dessus du seuil de ${nf(c.sj)} ${esc(c.u)} par jour</span></button>`)});
