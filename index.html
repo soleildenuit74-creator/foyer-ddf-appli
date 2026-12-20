@@ -101,7 +101,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v162";
+const VERSION="v163";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -310,7 +310,7 @@ function vPaiements(){
   return`<tr><th scope="row">${PAYEUR()?`<a href="#" data-dep="${esc(depCle(j))}" style="color:#fff;text-decoration:underline">${esc(j.court)}</a>`:esc(j.court)}${j.part!==5000?`<br><small>${F(j.part)}</small>`:""}</th>${cells}<td class="n ${paid<due?"warn":""}">${F(paid-due)}</td></tr>`}).join("");
  return`<h1>Participations au foyer</h1><p class="mut">${PAYEUR()?"Touche une case pour noter un paiement.":"Seuls Valéry et Béa passent une case au vert."} Vert = payé, orange = en partie (en milliers de F), rouge = pas payé.</p>
  <div class="scroll"><table><thead><tr><th>Jeune</th>${ms.map(m=>`<th style="text-align:center">${mlab(m)}</th>`).join("")}<th class="n">Reste</th></tr></thead><tbody>${rows||`<tr><td>Aucun jeune</td></tr>`}</tbody></table></div>`}
-const MOTIFS_DEP=["Participation 5 000","Inscription","Fournitures","Sac d'école","Loyer (étudiant)","Électricité (étudiant)","Nourriture (étudiant)","Repas","Hygiène","Lessive / savon","Transport","Santé","Téléphone / crédit","Internet","Habits","Autre"];
+const MOTIFS_DEP=["Participation 5 000","Inscription","Fournitures","Sac d'école","Loyer (étudiant)","Électricité (étudiant)","Nourriture (étudiant)","Repas","Hygiène","Lessive / savon","Transport","Santé","Téléphone / crédit","Internet","Habits","Cadeau (anniversaire ou autre)","Autre"];
 const REMB=/^↩ Remboursement/,PRET=/^🤝 Prêt/;const dv=d=>REMB.test(d.motif||"")?-d.montant:d.montant;
 function dette(nom){return depDe(nom).reduce((s,d)=>s+(PRET.test(d.motif||"")?d.montant:REMB.test(d.motif||"")?-d.montant:0),0)}
 const FILLE=/\b(ang[eè]le|awa|b[ée]a|b[ée]atrice|marie|fatou|aminata|mariama)\b/i;
