@@ -89,7 +89,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v90";
+const VERSION="v91";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -585,7 +585,7 @@ let insPhoto="";
 function vLogin(){if(inscr)return vInscription();
  return`<div class="login"><img src="logo.png" alt="Kédougou Soleils"><h1 class="sn" style="text-align:center;font-family:Vicasso,sans-serif;font-weight:400"><span class="sg">Foyer</span> <span class="sj">Saint-</span><span class="sr">Xavier</span></h1>
  <form id="lf"><label for="lu">Ton prénom</label><input id="lu" autocomplete="username" required value="${esc(cfg?.u||"")}">
- <label for="lp">Ton code</label><input id="lp" type="password" inputmode="numeric" autocomplete="current-password" required>
+ <label for="lp">Ton code (4 chiffres)</label><input id="lp" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" required oninput="document.querySelectorAll('#lpd i').forEach((x,k)=>{x.textContent=k<this.value.length?'●':'';x.style.borderColor=k<this.value.length?'#ffd000':'#6b7590'})" style="position:absolute;opacity:0;width:1px;height:1px"><div id="lpd" onclick="document.getElementById('lp').focus()" style="display:flex;gap:14px;justify-content:center;margin:6px 0;cursor:text">${"<i style=\"width:44px;height:52px;border:0;border-bottom:4px solid #6b7590;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:1.3rem;color:#ffd000\"></i>".repeat(4)}</div>
  <details><summary class="mut" style="margin-top:12px">Adresse du serveur</summary><label for="ls">Adresse donnée par Valéry (ou « demo » pour essayer)</label><input id="ls" value="${esc(cfg?.url||SERVEUR)}" required></details>
  <button class="btn" style="width:100%;margin-top:16px">Entrer</button><p class="mut" id="lerr"></p></form><button class="btn sec" id="goinscr" style="width:100%;margin-top:14px">Je veux entrer au foyer : inscription</button></div>`}
 const navItems=()=>Object.entries(VIEWS).filter(([k,v])=>!(typeof v[3]==="function"?v[3]():v[3]));
