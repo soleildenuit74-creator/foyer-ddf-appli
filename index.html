@@ -54,7 +54,7 @@ header .t small{font-size:13px;color:#c9d3ea}
 #sync{border:0;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:800;min-height:32px;white-space:nowrap;flex-shrink:0;background:linear-gradient(135deg,#ff8ac6,#ff4fa3);color:#fff;box-shadow:0 0 14px rgba(255,79,163,.45);text-shadow:0 1px 2px rgba(0,0,0,.25)}
 #sync.off{background:var(--part)}#sync.err{background:var(--ko)}
 main{padding:12px 16px 96px;max-width:900px;margin:0 auto}
-nav{position:fixed;bottom:0;left:0;right:0;z-index:5;background:rgba(5,5,15,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:5;background:rgba(5,5,15,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:max(4px,calc(env(safe-area-inset-bottom) - 16px))}
 nav button{border:0;background:none;padding:10px 2px;min-height:60px;font-size:12px;font-weight:700;color:var(--mut);display:grid;justify-items:center;gap:2px}
 nav button i{display:block;width:24px;height:24px;border-radius:50%;background:var(--c);opacity:.95;box-shadow:inset -4px -4px 0 rgba(0,0,0,.18)}
 nav button img{width:26px;height:24px;object-fit:contain;opacity:.55}nav button[aria-current=true] img{opacity:1;filter:drop-shadow(0 0 6px #f2b705)}nav button[aria-current=true]{color:var(--ink)}nav button[aria-current=true] i{opacity:1;box-shadow:inset -5px -5px 0 rgba(0,0,0,.25),0 0 14px var(--c)}
@@ -101,7 +101,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v181";
+const VERSION="v182";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -841,7 +841,9 @@ function vLogin(){if(inscr)return vInscription();
  <details><summary class="mut" style="margin-top:12px">Adresse du serveur</summary><label for="ls">Adresse donnée par Valéry (ou « demo » pour essayer)</label><input id="ls" value="${esc(cfg?.url||SERVEUR)}" required></details>
  <button class="btn" style="width:100%;margin-top:16px">Entrer</button><p class="mut" id="lerr"></p></form><button class="btn sec" id="goinscr" style="width:100%;margin-top:14px">Je veux entrer au foyer : inscription</button></div>`}
 const navItems=()=>role()==="cuisine"?[]:Object.entries(VIEWS).filter(([k,v])=>!(typeof v[3]==="function"?v[3]():v[3]));
-function render(){try{render0()}catch(err){$("#root").innerHTML=`<div class="card" style="margin:20px"><b>Oups, un souci d'affichage.</b><p class="mut">${esc(String(err&&err.message||err))}</p><button class="btn" onclick="location.reload()">Recharger</button></div>`}}
+function fitHome(){const h=document.querySelector(".home"),n=document.querySelector("nav");if(!h)return;const top=h.getBoundingClientRect().top+window.scrollY;h.style.minHeight=Math.max(320,Math.floor(window.innerHeight-top-(n?n.offsetHeight:0)-10))+"px"}
+addEventListener("resize",()=>{try{fitHome()}catch(e){}});
+function render(){try{render0();requestAnimationFrame(()=>{try{fitHome()}catch(e){}})}catch(err){$("#root").innerHTML=`<div class="card" style="margin:20px"><b>Oups, un souci d'affichage.</b><p class="mut">${esc(String(err&&err.message||err))}</p><button class="btn" onclick="location.reload()">Recharger</button></div>`}}
 const TEINTES={vie:"#ff6a00",services:"#1fbf5a",cours:"#ffd000",admin:"#c13cff"};
 function teinte(id){const c=TEINTES[id];document.body.classList.toggle("tinted",!!c);if(c)document.body.style.setProperty("--tint",c)}
 function render0(){
