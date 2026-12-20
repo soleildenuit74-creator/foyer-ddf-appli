@@ -101,7 +101,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v138";
+const VERSION="v139";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -634,7 +634,8 @@ const DCD=/\(?\s*(dcd|décédée?|DCD)\s*([^)]*)\)?/;
 function parent(t,v,fem){if(!v)return"";const m=String(v).match(DCD),nom=String(v).replace(DCD,"").replace(/\s+/g," ").trim();
  return`<div class="fl${m?" dcd":""}"><span>${t}</span><b>${m?`<i class="colombe" aria-hidden="true">🕊️</i> `:""}${esc(nom)}${m?`<small>Heureu${fem?"se":"x"} au Ciel${m[2].trim()?" depuis "+(/^\d{1,2}\/\d/.test(m[2].trim())?"le ":"")+esc(m[2].trim()):""}</small>`:""}</b></div>`}
 function ecole(l){const m=String(l).match(/^\s*(\d{4}-\d{2})\s*[:\-–]\s*(.*)$/),an=m?m[1]:"",r=m?m[2]:l,pp=r.split(/\s+[–]\s+/);
- return`<div class="sco"><span class="an">${esc(an)}</span><div>${pp.length>1?`<b>${esc(pp.slice(0,-1).join(" – "))}</b><small>${esc(pp[pp.length-1])}</small>`:`<b>${esc(r)}</b>`}</div></div>`}
+ const COLA=["#ff6a00","#ffd000","#3ddc84","#3da9ff","#c13cff","#ff4d8d","#14b8a6","#ff9f1c"],ca=an?COLA[(+an.slice(0,4))%COLA.length]:"#8fb8ff";
+ return`<div class="sco" style="border-left:4px solid ${ca};padding-left:8px;margin:4px 0;border-radius:6px;background:color-mix(in srgb,${ca} 10%,transparent)"><span class="an" style="color:${ca}">${esc(an)}</span><div>${pp.length>1?`<b>${esc(pp.slice(0,-1).join(" – "))}</b><small>${esc(pp[pp.length-1])}</small>`:`<b>${esc(r)}</b>`}</div></div>`}
 function dNais(s){s=String(s||"");let m=s.match(/(\d{4})-(\d{2})-(\d{2})/);if(m)return[+m[1],+m[2],+m[3]];m=s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return[+m[3],+m[2],+m[1]];m=s.match(/(\d{1,2})\/(\d{4})/);if(m)return[+m[2],+m[1],0];m=s.match(/\b(19|20)\d{2}\b/);return m?[+m[0],0,0]:null}
 function ageTxt(dt){const d=dNais(dt);if(!d)return"";const n=new Date(),mo=n.getMonth()+1;let a=n.getFullYear()-d[0];if(d[1]&&(mo<d[1]||(mo==d[1]&&d[2]&&n.getDate()<d[2])))a--;return a>=0?(d[1]?"":"≈ ")+a+" ans":""}
 function famHTML(f){
