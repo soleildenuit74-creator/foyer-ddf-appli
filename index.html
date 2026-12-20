@@ -101,7 +101,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v126";
+const VERSION="v127";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -555,14 +555,14 @@ function montrerMessage(){if(!cfg||!data||document.querySelector(".msgpop"))retu
  o.querySelector("#mlu").onclick=()=>{o.remove();push({t:"lu",msg:m.id});setTimeout(()=>montrerMessage()||feteAnniv(),300)};document.body.appendChild(o);return true}
 function vAdmin(){if(!CREA())return`<h1>Admin</h1><p class="mut">Réservé à Valéry, Béa et Bouky.</p>`;if(!PAYEUR())return`<h1>Admin</h1>`+vMessages();return`<h1>Admin</h1>`+vMessages()+vDemandes()+vParams()+bientot("","Bientôt aussi, réservé à Valéry et Béa : bilan financier du foyer et de chaque jeune, documents officiels, plans, propriétés, contrats, dossiers de chaque jeune.")}
 let finTab="part";
-function vFinances(){return`<div class="fin"><div class="tabs"><button data-fin="part" aria-pressed="${finTab==="part"}">Participation</button><button data-fin="mens" aria-pressed="${finTab==="mens"}">Frais école</button><button data-fin="etu" aria-pressed="${finTab==="etu"}">Étudiants</button></div>${finTab==="part"?vPaiements():finTab==="etu"?vFraisGrille(1):finTab==="ecoles"?vEcoles():vFraisGrille(0)}</div>`}
+function vFinances(){return`<div class="fin"><div class="tabs"><button data-fin="part" aria-pressed="${finTab==="part"}">Participation</button><button data-fin="mens" aria-pressed="${finTab==="mens"}">Frais école</button><button data-fin="etu" aria-pressed="${finTab==="etu"}">Frais étudiants</button></div>${finTab==="part"?vPaiements():finTab==="etu"?vFraisGrille(1):finTab==="ecoles"?vEcoles():vFraisGrille(0)}</div>`}
 function frSt(f){const cur=thisMonth();return f.recu&&f.recu!=="wait"?["c-ok","✓"]:f.recu==="wait"?["c-ok c-wait","✓"]:f.date?["c-part","€"]:f.mois&&f.mois>cur?["c-fut",""]:["c-ko","✗"]}
 function vFraisGrille(etu){const emi=/^[ée]mile|sadiakhou.*[ée]mile|[ée]mile.*sadiakhou/i;const js=etu?depGens().filter(g=>g.bas==="etu").map(g=>data.jeunes.find(j=>depCle(j)===g.nom)||{nom:g.nom,court:g.court,part:0}):data.jeunes.filter(j=>j.part>0&&!emi.test(j.nom+" "+j.court)),ms=[...new Set((data.frais||[]).filter(f=>f.mois&&js.some(j=>j.nom===f.jeune)).map(f=>f.mois))].sort();
  const types=[...new Set((data.frais||[]).filter(f=>!f.mois&&js.some(j=>j.nom===f.jeune)).map(f=>f.type))];
  const cel=(f,cl="")=>{if(!f)return`<td class="${cl}"></td>`;const[c,l]=frSt(f);return`<td class="${cl}"><button class="cell ${c}" data-fr="${esc(f.id)}" aria-label="${esc(f.type)} ${f.mois?mlab(f.mois):""}">${l}</button></td>`};
  const rows=js.map(j=>{const fs=data.frais.filter(f=>f.jeune===j.nom),paye=fs.filter(f=>f.recu||f.date).reduce((s,f)=>s+f.montant,0),prevu=fs.reduce((s,f)=>s+f.montant,0),mens=fs.find(f=>f.mois);
   return`<tr><th scope="row">${PAYEUR()?`<a href="#" data-dep="${esc(depCle(j))}" style="color:#fff;text-decoration:underline">${esc(j.court)}</a>`:esc(j.court)}${mens?`<br><small>${F(mens.montant)}/mois</small>`:""}</th>${types.map((ty,i)=>cel(fs.find(f=>!f.mois&&f.type===ty),"frt"+(i===0?" frt1":"")+(i===types.length-1?" frt2":""))).join("")}${ms.map(m=>cel(fs.find(f=>f.mois===m))).join("")}<td class="n"><small>${F(paye)}<br>/ ${F(prevu)}</small></td></tr>`}).join("");
- return`<h1>${etu?"Étudiants : frais":"Frais mensuels d'école"}</h1><p class="mut">🔴 pas payé · 🟠 payé sans reçu · 🟢 payé avec reçu · gris = à venir.${PAYEUR()?" Touche une case pour la changer.":""}</p>
+ return`<h1>${etu?"Frais étudiants":"Frais école"}</h1><p class="mut">🔴 pas payé · 🟠 payé sans reçu · 🟢 payé avec reçu · gris = à venir.${PAYEUR()?" Touche une case pour la changer.":""}</p>
  <div class="scroll"><table><thead><tr><th>${etu?"Étudiant":"Élève"}</th>${types.map((ty,i)=>`<th class="frt${i===0?" frt1":""}${i===types.length-1?" frt2":""}" style="text-align:center">${esc(ty.slice(0,6))}.</th>`).join("")}${ms.map(m=>`<th style="text-align:center">${mlab(m)}</th>`).join("")}<th class="n">Payé</th></tr></thead><tbody>${rows||`<tr><td class="mut">Aucun frais noté</td></tr>`}</tbody></table></div>`}
 let anneeL="";
 const ANNEE_COURANTE=()=>{const m=(data.mois&&data.mois[0])||thisMonth(),y=+m.slice(0,4);return y+"-"+String(y+1).slice(2)};
