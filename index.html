@@ -101,7 +101,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v121";
+const VERSION="v122";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -303,6 +303,7 @@ function vPaiements(){
  return`<h1>Participations au foyer</h1><p class="mut">${PAYEUR()?"Touche une case pour noter un paiement.":"Seuls Valéry et Béa passent une case au vert."} Vert = payé, orange = en partie (en milliers de F), rouge = pas payé.</p>
  <div class="scroll"><table><thead><tr><th>Jeune</th>${ms.map(m=>`<th style="text-align:center">${mlab(m)}</th>`).join("")}<th class="n">Reste</th></tr></thead><tbody>${rows||`<tr><td>Aucun jeune</td></tr>`}</tbody></table></div>${PAYEUR()?vDepenses():""}`}
 const MOTIFS_DEP=["Participation 5 000","Repas","Lessive / savon","Fournitures","Transport","Santé","Téléphone / crédit","Habits","Autre"];
+const FILLE=/\b(ang[eè]le|awa|b[ée]a|b[ée]atrice|marie|fatou|aminata|mariama)\b/i;
 function depCle(j){const f=fichesDe().find(f=>f.nom===j.nom||f.court===j.court);return f?f.nom:j.nom}
 function depGens(){const cur=ANNEE_COURANTE(),fs=fichesDe().filter(f=>!f.deces&&String(f.annees||"").includes(cur));const out=fs.map(f=>{const j=data.jeunes.find(x=>x.nom===f.nom||x.court===f.court);return{nom:f.nom,court:f.court||f.nom,etu:false,classe:f.classe||(j&&j.classe)||""}});data.jeunes.forEach(j=>{if(!out.some(o=>o.nom===depCle(j)))out.push({nom:j.nom,court:j.court,etu:!j.part,classe:j.classe})});const BAS=[[/^[ée]mile|sadiakhou.*[ée]mile|[ée]mile.*sadiakhou/i,"Émile","Emile SADIAKHOU","Jeune travailleur (mission)","trav"],[/bindia/i,"Alain","Alain BINDIA","Étudiant","etu"],[/bangar/i,"Valéry B.","Valéry BANGAR","Étudiant","etu"]];
  const bas=BAS.map(([re,court,nom,lab,cat])=>{let i=out.findIndex(o=>re.test(o.nom)&&(cat!=="etu"||!/bindia/i.test(nom)||/alain/i.test(o.nom+o.court)));let o=i>=0?out.splice(i,1)[0]:{nom,court};o.etu=true;o.classe=lab;o.bas=cat;return o});
@@ -312,7 +313,7 @@ function depGens(){const cur=ANNEE_COURANTE(),fs=fichesDe().filter(f=>!f.deces&&
 function depDe(nom){return(data.depenses||[]).filter(d=>d.jeune===nom)}
 function vDepenses(){const m=thisMonth(),tm=(data.depenses||[]).filter(d=>(d.date||"").slice(0,7)===m).reduce((s,d)=>s+d.montant,0),tt=(data.depenses||[]).reduce((s,d)=>s+d.montant,0);
  const GR={resp:["#ff6fb5","⭐ Responsables"],eleve:["#7ee2a2","🏠 Élèves du foyer"],trav:["#ffc24a","👷 Jeunes travailleurs"],etu:["#c9a6ff","🎓 Étudiants"]},gens=depGens();
- const ligne=j=>{const ds=depDe(j.nom),a=ds.filter(d=>(d.date||"").slice(0,7)===m).reduce((s,d)=>s+d.montant,0),b=ds.reduce((s,d)=>s+d.montant,0);return`<tr><th scope="row"><a href="#" data-dep="${esc(j.nom)}" style="color:#fff;text-decoration:underline">${esc(j.court)}</a>${j.bas&&j.bas!=="eleve"&&j.classe?`<br><small class="mut">${esc(j.classe)}</small>`:""}</th><td class="n" style="width:84px">${a?F(a):"–"}</td><td class="n" style="width:96px"><b>${b?F(b):"–"}</b></td></tr>`};
+ const ligne=j=>{const ds=depDe(j.nom),a=ds.filter(d=>(d.date||"").slice(0,7)===m).reduce((s,d)=>s+d.montant,0),b=ds.reduce((s,d)=>s+d.montant,0);return`<tr><th scope="row"><a href="#" data-dep="${esc(j.nom)}" style="color:${FILLE.test(j.nom+" "+j.court)?"#ff8ac8":"#7fd3ff"};text-decoration:underline">${esc(j.court)}</a>${j.bas&&j.bas!=="eleve"&&j.classe?`<br><small class="mut">${esc(j.classe)}</small>`:""}</th><td class="n" style="width:84px">${a?F(a):"–"}</td><td class="n" style="width:96px"><b>${b?F(b):"–"}</b></td></tr>`};
  const lig=Object.keys(GR).map(k=>{const g=gens.filter(j=>j.bas===k);if(!g.length)return"";const[c,l]=GR[k];return`<div class="dgrp" style="border:2px solid ${c};border-radius:12px;padding:3px 8px;margin-top:6px"><b style="color:${c};font-size:.85rem">${l}</b><table style="width:100%"><tbody>${g.map(ligne).join("")}</tbody></table></div>`}).join("");
  return`<div class="card" style="margin-top:18px;border:2px solid #c13cff"><div style="display:flex;align-items:flex-end;line-height:1.2;padding-right:10px"><h2 style="margin:0;font-size:1rem;flex:1;line-height:1.15">🔒 Dépenses par personne :</h2><span style="width:84px;text-align:right"><small style="opacity:.75">${mlab(m)}</small><br><b style="font-size:1rem">${F(tm)}</b></span><span style="width:96px;text-align:right"><small style="opacity:.75">Total année</small><br><b style="font-size:1rem">${F(tt)}</b>${role()==="admin"&&(data.depenses||[]).some(d=>d.prive)?`<br><small style="color:#ff6b6b">dont 🔒 ${F((data.depenses||[]).filter(d=>d.prive).reduce((s,d)=>s+d.montant,0))}</small>`:""}</span></div><p class="mut" style="margin:0 0 4px;font-size:.78rem">Visible seulement par Valéry et Béatrice.</p>
  ${lig}</div>`}
