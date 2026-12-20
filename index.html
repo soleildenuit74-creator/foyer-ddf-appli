@@ -101,7 +101,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v151";
+const VERSION="v152";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -478,6 +478,7 @@ function vDossiers(){const js=data.jeunes.slice().sort((a,b)=>String(a.court).lo
  +(PAYEUR()?box("#c13cff","🔒 Dépenses personnelles",dps.length?L(`${dps.length} dépense${dps.length>1?"s":""} (santé, habits, prêts…)`,F(totD)):`<p class="mut" style="margin:0">Aucune dépense notée.</p>`,totD):"")
  +(()=>{const Q={KS:0,"Béa":0,"Valéry":0,Famille:0},cle=k=>/^ks|asso|kédougou/i.test(k)?"KS":/^b[ée]a/i.test(k)?"Béa":/^val/i.test(k)?"Valéry":"Famille";fs.forEach(x=>Q[cle(x.payeur||"")]+=x.montant);dps.forEach(d=>Q[cle(d.payeur||"")]+=(/^↩/.test(d.motif||"")?-d.montant:d.montant));Q.Famille+=paid;
   const lab={KS:"🏛️ Association (Kédougou Soleils)","Béa":"👩 Béatrice","Valéry":"👨 Valéry",Famille:"👨‍👩‍👧 Famille (et participation)"};return box("#ffb020","👥 Qui a payé ?",Object.keys(Q).map(k=>L(lab[k],F(Q[k]))).join(""))})()
+ +(()=>{const COUT=40000,nm=data.mois.filter(mm=>mm<=m&&!["07","08","09"].includes(mm.slice(5))).length,cout=COUT*nm,foy=Math.max(0,cout-paid);return box("#ff6a00","🏡 Ce que coûte sa place au foyer (théorique)",L(`${F(COUT)} par mois × ${nm} mois`,F(cout))+L("Payé par lui / sa famille",F(paid))+`<div class="row" style="justify-content:space-between"><span><b>Pris en charge par le foyer</b></span><b class="n" style="color:#ff9f1c">${F(foy)}</b></div>`)})()
  +`<div class="row" style="justify-content:space-between;background:linear-gradient(90deg,#ff6a00,#ffb020);color:#1a0f00;border-radius:12px;padding:10px 12px;margin-top:10px"><b>TOTAL de l'année</b><b class="n" style="font-size:20px">${F(paid+totF+totD)}</b></div><p class="mut" style="margin:4px 0 0;font-size:12px">Foyer payé + frais d'école${PAYEUR()?" + dépenses personnelles":""}.</p>`})()}</div>
  ${j.part>0?`<div class="card"><h3 style="margin-top:0">🗓️ Participations</h3><div class="scroll"><table><thead><tr>${data.mois.map(mm=>`<th style="text-align:center">${mlab(mm)}</th>`).join("")}</tr></thead><tbody><tr>${cells}</tr></tbody></table></div></div>`:""}
  <div class="card"><h3 style="margin-top:0">🏫 Frais d'école</h3>${fs.length?`<div class="frais">${fs.map(x=>{const ok=!!x.recu;return`<button class="fr ${ok?"c-ok":"c-ko"}" data-recu="${esc(x.id)}">${esc(x.type)}${x.mois?" "+mlab(x.mois):""}<small><span class="tag ${PAYC[x.payeur]||""}">${esc(x.payeur)}</span> ${F(x.montant)} · ${ok?"reçu ✓":"sans reçu"}</small></button>`}).join("")}</div>`:`<p class="mut" style="margin:0">Aucun frais noté.</p>`}</div>
