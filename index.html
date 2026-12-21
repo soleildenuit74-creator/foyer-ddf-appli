@@ -123,7 +123,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v197";
+const VERSION="v198";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -1110,7 +1110,7 @@ document.addEventListener("submit",async e=>{if(e.target.id==="insf"){e.preventD
  if(e.target.id!=="lf")return;e.preventDefault();
  cfg={u:$("#lu").value.trim(),p:$("#lp").value.trim(),url:$("#ls").value.trim()};$("#lerr").textContent="Connexion…";
  try{let r=await call("GET");/* « Patrice Sadiakhou » ou « Jean Michel » : on essaie aussi « Patrice » et « Jean-Michel » */
-  const mots=cfg.u.replace(/\s+/g," ").split(" ");if(!r.ok&&mots.length>1&&cfg.url!=="demo"){const u0=cfg.u;for(const u of [mots.slice(0,2).join("-"),mots[0]]){cfg.u=u;r=await call("GET");if(r.ok)break}if(!r.ok)cfg.u=u0}
+  const mots=cfg.u.replace(/\s+/g," ").split(" ");if(!r.ok&&mots.length>1&&cfg.url!=="demo"){const u0=cfg.u;for(const u of [mots.slice(0,2).join("-"),mots[0]+" "+mots[1].replace(/\./g,"").charAt(0).toUpperCase()+".",mots[0]]){cfg.u=u;r=await call("GET");if(r.ok)break}if(!r.ok)cfg.u=u0}
   if(!r.ok){$("#lerr").innerHTML=/incorrect/i.test(r.err||"")?"❌ Prénom ou code incorrect.<br>Écris seulement ton prénom, comme Valéry te l'a envoyé, puis tes 4 chiffres.":esc(r.err||"Erreur");$("#lerr").style.cssText="color:#ff8a95;font-weight:800;font-size:16px";return}save(K.cfg,cfg);data=r;save(K.data,data);lastOk=new Date().toTimeString().slice(0,5);view="accueil";render()}
  catch(err){$("#lerr").textContent="Pas de réseau : il faut être connecté la première fois."}});
 addEventListener("online",sync);
