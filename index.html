@@ -123,7 +123,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v189";
+const VERSION="v190";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -926,14 +926,14 @@ const NAV={mesdevoirs:"vie",repas:"vie",finances:"vie",listing:"vie",paiements:"
 const VIEWS={accueil:["Accueil",vPlanetes,"#f2b705"],alertes:["Alertes",vAlertes,"#ef3d4f",1],vie:["Vie DDF",vVie,"#ff6a00"],services:["Services",vServices,"#1fbf5a"],cours:["Cours",vCours,"#ffe000"],admin:["Admin",vAdmin,"#c13cff",()=>!CREA()],repas:["Repas",vRepas,"#ffb020",1],paiements:["Paiements",vPaiements,"#2fa84f",1],finances:["Finances",vFinances,"#2fa84f",1],listing:["Listing",vListing,"#3d8bff",1],ecoles:["Écoles",vEcoles,"#1f62d6",1],compteurs:["Compteurs",vCompteurs,"#e3264a",1],philo:["Philo",()=>vMatiere("philo"),"#c13cff",1],francais:["Français",()=>vMatiere("francais"),"#3d8bff",1],histoire:["Histoire",()=>vMatiere("histoire"),"#e3264a",1],messages:["Messages",()=>CREA()?`<h1>Messages</h1>`+vMessages():"","#ff6fb5",1],inscriptions:["Inscriptions",()=>PAYEUR()?`<h1>Demandes d'entrée au foyer</h1>`+vDemandes():"","#3d8bff",1],inventaire:["Inventaire",vInventaire,"#14b8a6",1],resultats:["Résultats scolaires",()=>PAYEUR()?vResultats():"","#1fa64a",1],mesdevoirs:["Mes devoirs",()=>{const mf=(data.fiches||[]).find(f=>f.lui);return`<h1>📸 Mes devoirs</h1>`+(mf?devoirsFiche(mf):`<p class="mut">Ta fiche n'est pas encore prête : demande à Valéry.</p>`)},"#1fa64a",1],reglages:["Limites eau élec",()=>PAYEUR()?`<h1>Limites eau / électricité</h1>`+vParams():"","#14b8a6",1],dossiers:["Dossiers",()=>PAYEUR()?vDossiers():"","#ffb020",1]};
 let inscr=false;
 function vInscription(){
- return`<div class="login" style="max-width:560px;padding:16px 14px"><img src="logo.png" alt="Kédougou Soleils" style="width:90px"><h1 style="text-align:center;margin:6px 0 2px">Inscription au foyer</h1><p class="mut" style="text-align:center;margin:0 0 10px">Remplis ta fiche. Valéry et Béa te répondront.</p>
+ return`<div class="login" style="max-width:560px;padding:16px 14px"><button type="button" class="retour" id="insback" style="--c:#ff6a00;top:calc(8px + env(safe-area-inset-top,0px))">↩ Retour</button><img src="logo.png" alt="Kédougou Soleils" style="width:90px;clear:both"><h1 style="text-align:center;margin:6px 0 2px">Inscription au foyer</h1><p class="mut" style="text-align:center;margin:0 0 10px">Remplis ta fiche. Valéry et Béa te répondront.</p>
  <div style="border:2px solid #ffd000;border-radius:16px;padding:10px 12px;margin:0 0 14px;background:rgba(255,208,0,.12);text-align:center"><b style="color:#ffd000;font-size:18px">✋ Tu es déjà au foyer ?</b><p style="margin:4px 0 8px">Ne remplis pas cette fiche, elle est pour les nouveaux. Connecte-toi avec le nom et le code que Valéry t'a envoyés.</p><button type="button" class="btn sec" id="insback" style="width:100%">Me connecter</button></div>
  <form id="insf" novalidate><div class="fphoto small" id="insph" style="cursor:pointer;width:150px"><span>📷</span></div><div class="fnom" id="insid" aria-live="polite" style="text-align:center;font-size:21px;line-height:1.25;margin:0 0 10px"></div><button type="button" class="btn" id="insphoto" style="width:100%;background:linear-gradient(135deg,#ff6a00,#ffb020);color:#1a0f00;font-weight:900">📷 Ajouter ma photo *</button>
  <p class="mut" style="margin:8px 0 0">Tout ce qui a une étoile * est obligatoire.</p>
  ${ficheForm({insc:1})}
  <input id="i_site" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
  <p id="ierr" role="alert" style="margin:10px 0 0;color:#ff8a95;font-weight:800"></p>
- <button class="btn" id="insend" style="width:100%;margin-top:10px;min-height:54px;background:#1fbf5a;color:#fff;font-weight:900;font-size:17px">✓ Envoyer ma demande</button></form></div>`}
+ <button class="btn" id="insend" style="width:100%;margin-top:10px;min-height:54px;background:#1fbf5a;color:#fff;font-weight:900;font-size:17px">✓ Envoyer ma demande</button><button type="button" class="btn sec" id="insback" style="width:100%;margin-top:10px;min-height:50px">↩ Retour sans envoyer</button></form></div>`}
 /* le nom et l'âge s'affichent en haut au fur et à mesure */
 document.addEventListener("input",e=>{const fo=e.target.closest&&e.target.closest("#insf");if(!fo)return;const v=k=>(fo.querySelector(`[data-ch="${k}"]`)?.value||"").trim(),a=ageDe({naissance:v("naissance"),naissanceReelle:v("naissanceReelle")});$("#insid").innerHTML=`${esc(v("prenoms"))} ${esc(v("famille").toUpperCase())}${a&&!/undefined|NaN/.test(a)?` <span class="fage">· ${esc(a)}</span>`:""}`});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches&&e.target.matches("#insf input"))e.preventDefault()});
@@ -1006,7 +1006,7 @@ document.addEventListener("click",async e=>{
   go(id);return}
  if(focus&&e.target.closest(".orbit")&&!e.target.closest(".lune")){const o=$(".orbit");focus="";teinte("");o.classList.remove("focus");o.dataset.focus="";o.querySelectorAll(".pw.on").forEach(x=>x.classList.remove("on"));return}
  if(e.target.id==="goinscr"){inscr=true;insPhoto="";render();scrollTo(0,0);return}
- if(e.target.id==="insback"){inscr=false;render();scrollTo(0,0);return}
+ if(e.target.id==="insback"){if((insPhoto||[...document.querySelectorAll("#insf input:not([type=hidden]),#insf textarea")].some(i=>i.value.trim()))&&!confirm("Quitter sans envoyer ? Ce que tu as écrit sera perdu."))return;inscr=false;render();scrollTo(0,0);return}
  if(e.target.id==="insphoto"){const ph=await photoCadree();if(!ph)return;if(ph.length>44000)return toast("Photo trop lourde, essaie une autre.");insPhoto=ph;$("#insph").innerHTML=`<img src="${ph}" alt="">`;return}
  if(e.target.closest("#insph")&&insPhoto){const ph=await cadrer(insPhoto);if(ph){insPhoto=ph;$("#insph").innerHTML=`<img src="${ph}" alt="">`}return}
  const tr=e.target.closest("[data-tri]");if(tr){triL=tr.dataset.tri;render();return}
