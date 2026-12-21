@@ -86,6 +86,11 @@ th{font-size:12px;color:var(--mut);font-weight:600}tbody th{color:var(--ink);fon
 .mut{color:var(--mut);font-size:14px}
 dialog{border:1px solid var(--line);border-radius:20px;padding:18px;max-width:420px;width:calc(100% - 32px);background:#14204a;color:var(--ink);max-height:calc(100dvh - 40px - env(safe-area-inset-top,0px));overflow-y:auto;-webkit-overflow-scrolling:touch;margin:calc(20px + env(safe-area-inset-top,0px)) auto auto}
 dialog::backdrop{background:#0008}
+dialog.cadre{border:2px solid #ff9f1c;background:#101a40;text-align:center}
+.cadre .vue{width:min(64vw,240px);aspect-ratio:1;margin:0 auto 12px;border-radius:50%;background:#1a1a1a no-repeat;box-shadow:0 0 0 4px #ff9f1c;touch-action:none;cursor:grab}
+.cadre .joy{display:grid;grid-template-columns:repeat(3,58px);grid-auto-rows:52px;gap:6px;justify-content:center;align-items:center}
+.cadre .joy button{width:100%;height:100%;border:2px solid #ff9f1c;background:#05050f;color:#ff9f1c;border-radius:14px;font:900 22px system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.cadre .joy .cen{background:#1fbf5a;border-color:#1fbf5a;color:#000}.cadre .joy .zm{border-color:#c79bff;color:#c79bff}
 dialog.fichdep{width:100%;max-width:560px;height:calc(100dvh - env(safe-area-inset-top,0px));max-height:calc(100dvh - env(safe-area-inset-top,0px));margin:env(safe-area-inset-top,0px) auto 0;border-radius:0;border:0;padding:18px;background:#14204a}dialog.fichdep::backdrop{background:#070a1c}
 label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 .fld span{display:block;margin-bottom:4px}.fld input{width:100%}.ok-v{text-align:center;color:#7ee2a0;font-weight:800;margin:0 0 12px}.card.verif{text-align:center;border-color:#ffd000;background:rgba(255,208,0,.10)}
@@ -101,7 +106,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v183";
+const VERSION="v184";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -194,6 +199,31 @@ function paintSync(){const b=$("#sync");if(!b)return;
 /* ---------- Photos : réduites avant envoi ---------- */
 function photo(max=1280,q=.7,cam=false,maxLen=0){return new Promise(res=>{const i=document.createElement("input");i.type="file";i.accept="image/*";if(cam)i.capture="environment";i.style.cssText="position:fixed;left:-999px;opacity:0";document.body.appendChild(i);
  i.onchange=()=>{const f=i.files[0];i.remove();if(!f)return res(null);const img=new Image();img.onload=()=>{let m=max,qq=q,out="";for(let k=0;k<8;k++){const s=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);out=c.toDataURL("image/jpeg",qq);if(!maxLen||out.length<=maxLen)break;m*=.82;qq=Math.max(.4,qq-.06)}URL.revokeObjectURL(img.src);res(out)};img.onerror=()=>{toast("Photo illisible, essaie une autre.");res(null)};img.src=URL.createObjectURL(f)};i.click()})}
+
+/* ---------- Recadrer une photo : flèches, centrer, zoom, ou glisser au doigt ---------- */
+function cadrer(src,maxLen=42000){return new Promise(res=>{const img=new Image();if(/^https?:/.test(src))img.crossOrigin="anonymous";
+ const bloque=()=>{toast("Cette photo ne peut pas être recadrée ici : touche « Changer la photo » et choisis-la de nouveau.");res(null)};
+ img.onerror=bloque;img.onload=()=>{const O=560,c=document.createElement("canvas");c.width=c.height=O;const g=c.getContext("2d");
+  try{g.drawImage(img,0,0,2,2);c.toDataURL()}catch(e){return bloque()}
+  let x=0,y=0,z=1,fini=false;const d=document.createElement("dialog");d.className="cadre";
+  d.innerHTML=`<h3 style="margin:0 0 12px;color:#ff9f1c">🔲 Place bien la photo</h3><div class="vue"></div>
+  <div class="joy"><span></span><button type="button" data-cm="0,-1" aria-label="Monter">▲</button><span></span><button type="button" data-cm="-1,0" aria-label="À gauche">◀</button><button type="button" data-cm="c" class="cen" aria-label="Centrer">⦿</button><button type="button" data-cm="1,0" aria-label="À droite">▶</button><button type="button" data-cm="z-" class="zm" aria-label="Zoom moins">−</button><button type="button" data-cm="0,1" aria-label="Descendre">▼</button><button type="button" data-cm="z+" class="zm" aria-label="Zoom plus">+</button></div>
+  <div class="row" style="margin-top:14px;justify-content:center"><button type="button" class="btn" data-cm="ok" style="background:#1fbf5a;color:#000;font-weight:900">✅ C'est bon</button><button type="button" class="btn sec" data-cm="non">Annuler</button></div>`;
+  document.body.appendChild(d);d.showModal();const v=d.querySelector(".vue");
+  /* x et y : décalage en fraction du cadre */
+  const calc=T=>{const b=T/Math.min(img.width,img.height)*z,w=img.width*b,h=img.height*b;return{w,h,l:(T-w)/2+x*T,t:(T-h)/2+y*T}};
+  const borne=()=>{const k=calc(1),mx=Math.max(.45,(k.w-1)/2),my=Math.max(.45,(k.h-1)/2);x=Math.max(-mx,Math.min(mx,x));y=Math.max(-my,Math.min(my,y))};
+  const maj=()=>{borne();const k=calc(v.clientWidth);v.style.backgroundSize=`${k.w}px ${k.h}px`;v.style.backgroundPosition=`${k.l}px ${k.t}px`};
+  v.style.backgroundImage=`url("${img.src}")`;maj();
+  const fin=r=>{if(fini)return;fini=true;d.close();d.remove();res(r)};
+  let p=null;v.onpointerdown=e=>{p=[e.clientX,e.clientY];v.setPointerCapture(e.pointerId)};v.onpointermove=e=>{if(!p)return;x+=(e.clientX-p[0])/v.clientWidth;y+=(e.clientY-p[1])/v.clientWidth;p=[e.clientX,e.clientY];maj()};v.onpointerup=v.onpointercancel=()=>p=null;
+  d.oncancel=e=>{e.preventDefault();fin(null)};
+  d.onclick=e=>{e.stopPropagation();const b=e.target.closest("[data-cm]");if(!b)return;const m=b.dataset.cm;
+   if(m==="non")return fin(null);
+   if(m==="ok"){let out="",q=.85,t=O;for(let i=0;i<14;i++){c.width=c.height=t;g.fillStyle="#1a1a1a";g.fillRect(0,0,t,t);const k=calc(t);g.drawImage(img,k.l,k.t,k.w,k.h);out=c.toDataURL("image/jpeg",q);if(out.length<=maxLen)break;if(q>.6)q-=.08;else t=Math.round(t*.88)}return fin(out)}
+   if(m==="c"){x=y=0;z=1}else if(m==="z+")z=Math.min(5,z*1.12);else if(m==="z-")z=Math.max(.4,z/1.12);else{const[a,h]=m.split(",").map(Number);x+=a*.05;y+=h*.05}maj()}};
+ img.src=src})}
+async function photoCadree(){const ph=await photo(1200,.85);return ph?cadrer(ph):null}
 
 /* ---------- Calculs ---------- */
 const partOf=(j,m)=>data.participations.find(p=>p.jeune===j&&p.mois===m);
@@ -741,7 +771,7 @@ function ficheHTML(f){
  return`<div class="fiche"><button class="fx" id="fclose" aria-label="Fermer">✕</button>
  <div class="fphoto${f.deces?" dcdp":""}">${f.deces?`<i class="colombe big" aria-hidden="true">🕊️</i>`:""}${f.photo?`<img src="${esc(f.photo)}" alt="Photo de ${esc(f.court)}">`:`<span>${ini(f.court||f.nom)}</span>${(PAYEUR()||f.lui)&&data.fiches?.length?`<b style="position:absolute;bottom:18%;left:0;right:0;text-align:center;font-size:14px;color:#fff;text-shadow:0 1px 4px #000">📷 Ajouter une photo</b>`:""}`}</div>
  <div class="fid"><div class="fnom" style="font-size:21px;letter-spacing:.5px;line-height:1.25">${esc(chr||"")}${trad?` <span style="color:#ffd27a">${esc(trad)}</span>`:""}${f.autre?` <span style="color:#ffd27a">${esc(f.autre)}</span>`:""} ${esc(NOM||(chr?"":f.nom))}${ageDe(f)&&!f.deces?` <span class="fage">· ${ageDe(f)}</span>`:""}</div>${f.deces?`<div class="fdcd">🕊️ Heureux au Ciel${(()=>{let t=String(f.deces);const iso=t.match(/(\d{4})-(\d{2})-(\d{2})/);if(iso)t=iso[3]+"/"+iso[2]+"/"+iso[1];const d=t.match(/\d{1,2}\/\d{1,2}\/\d{4}/);if(d)return" depuis le "+esc(d[0]);const y=t.match(/\d{4}/);return y?" depuis "+y[0]:""})()}</div>`:""}<p class="mut">${f.annees?"Au foyer : "+esc(f.annees):""}</p></div>
- ${(PAYEUR()||f.lui)&&data.fiches?.length?`<div class="row" style="justify-content:center;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button class="btn" id="fedit" style="background:linear-gradient(135deg,#ff6a00,#ffb020);color:#1a0f00;font-weight:900">✏️ Modifier la fiche</button></div>
+ ${(PAYEUR()||f.lui)&&data.fiches?.length?`<div class="row" style="justify-content:center;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button class="btn" id="fedit" style="background:linear-gradient(135deg,#ff6a00,#ffb020);color:#1a0f00;font-weight:900">✏️ Modifier la fiche</button>${f.photo?`<button class="btn" id="fcadre" style="background:#1fbf5a;color:#000;font-weight:900">🔲 Recadrer la photo</button><button class="btn sec" id="fphoto">📷 Changer la photo</button>`:""}</div>
  ${manque(f).length&&(PAYEUR()||f.lui)?`<div class="card" style="border:2px solid #ef3d4f;background:rgba(239,61,79,.15);margin-bottom:10px"><b style="color:#ff8a95">📝 Fiche pas complète</b><p style="margin:4px 0 0">Il manque : ${esc(manque(f).join(", "))}.</p>${f.lui?`<p class="mut" style="margin:4px 0 0">Touche ✏️ Modifier et remplis tout.</p>`:""}</div>`:""}
  ${f.deces?"":f.lui?(f.verifiee?`<p class="ok-v">✓ Tu as vérifié ta fiche le ${vu}</p>`:`<div class="card verif"><b>Ta fiche est-elle juste ?</b><p class="mut" style="margin:4px 0 10px">Complète ce qui manque avec ✏️ Modifier, ajoute ta photo, puis confirme.</p><button class="btn" id="fok">✓ Ma fiche est juste</button></div>`):f.verifiee?`<p class="ok-v">✓ Vérifiée le ${vu}</p>`:PAYEUR()?`<p class="mut" style="text-align:center">Pas encore vérifiée par ${esc(f.court)}</p>`:""}`:""}
  ${f.complet||!data.fiches?.length?`
@@ -817,13 +847,14 @@ let ficheOuv="";function ouvrirFiche(nom){ficheOuv=nom;const f=fichesDe().find(x
   if(ev.target.id==="fedit"){d.innerHTML=ficheForm(ff());return}
   if(ev.target.id==="fannul"){d.innerHTML=ficheHTML(ff());return}
   if(ev.target.id==="fsave"){frSerial(d);scSerial(d);vilSerial(d);matSerial(d);edtSerial(d);const ch={};d.querySelectorAll("[data-ch]").forEach(i=>{const v=i.value.trim();if(v!==String(ff()[i.dataset.ch]||""))ch[i.dataset.ch]=v});if(Object.keys(ch).length)push({t:"fiche",nom,champs:ch});d.innerHTML=ficheHTML(ff());toast(Object.keys(ch).length?"Fiche enregistrée":"Rien n'a changé");return}
-  if(ev.target.id==="fphoto"||(ev.target.closest("div.fphoto")&&data.fiches?.length&&(PAYEUR()||ff()?.lui))){const ph=await photo(560,.7,false,42000);if(!ph)return;if(ph.length>44000)return toast("Photo trop lourde, essaie une autre.");push({t:"fiche",nom,champs:{photo:ph}});const ff=data.fiches.find(x=>x.nom===nom);if(ff)ff.photo=ph;d.innerHTML=ficheHTML(ff)}}}
+  if(ev.target.id==="fcadre"){const ph=await cadrer(ff().photo);if(!ph)return;push({t:"fiche",nom,champs:{photo:ph}});const f2=ff();if(f2)f2.photo=ph;if(ficheOuv===nom&&d.open)d.innerHTML=ficheHTML(f2);toast("Photo recadrée ✅");return}
+  if(ev.target.id==="fphoto"||(ev.target.closest("div.fphoto")&&data.fiches?.length&&(PAYEUR()||ff()?.lui))){const ph=await photoCadree();if(!ph)return;if(ph.length>44000)return toast("Photo trop lourde, essaie une autre.");push({t:"fiche",nom,champs:{photo:ph}});const ff=data.fiches.find(x=>x.nom===nom);if(ff)ff.photo=ph;d.innerHTML=ficheHTML(ff)}}}
 const NAV={mesdevoirs:"vie",repas:"vie",finances:"vie",listing:"vie",paiements:"vie",ecoles:"vie",compteurs:"vie",finances:"vie",listing:"vie",alertes:"accueil",philo:"cours",francais:"cours",histoire:"cours",messages:"admin",inscriptions:"admin",reglages:"admin",resultats:"admin",dossiers:"admin",inventaire:"services"};
 const VIEWS={accueil:["Accueil",vPlanetes,"#f2b705"],alertes:["Alertes",vAlertes,"#ef3d4f",1],vie:["Vie DDF",vVie,"#ff6a00"],services:["Services",vServices,"#1fbf5a"],cours:["Cours",vCours,"#ffe000"],admin:["Admin",vAdmin,"#c13cff",()=>!CREA()],repas:["Repas",vRepas,"#ffb020",1],paiements:["Paiements",vPaiements,"#2fa84f",1],finances:["Finances",vFinances,"#2fa84f",1],listing:["Listing",vListing,"#3d8bff",1],ecoles:["Écoles",vEcoles,"#1f62d6",1],compteurs:["Compteurs",vCompteurs,"#e3264a",1],philo:["Philo",()=>vMatiere("philo"),"#c13cff",1],francais:["Français",()=>vMatiere("francais"),"#3d8bff",1],histoire:["Histoire",()=>vMatiere("histoire"),"#e3264a",1],messages:["Messages",()=>CREA()?`<h1>Messages</h1>`+vMessages():"","#ff6fb5",1],inscriptions:["Inscriptions",()=>PAYEUR()?`<h1>Demandes d'entrée au foyer</h1>`+vDemandes():"","#3d8bff",1],inventaire:["Inventaire",vInventaire,"#14b8a6",1],resultats:["Résultats scolaires",()=>PAYEUR()?vResultats():"","#1fa64a",1],mesdevoirs:["Mes devoirs",()=>{const mf=(data.fiches||[]).find(f=>f.lui);return`<h1>📸 Mes devoirs</h1>`+(mf?devoirsFiche(mf):`<p class="mut">Ta fiche n'est pas encore prête : demande à Valéry.</p>`)},"#1fa64a",1],reglages:["Limites eau élec",()=>PAYEUR()?`<h1>Limites eau / électricité</h1>`+vParams():"","#14b8a6",1],dossiers:["Dossiers",()=>PAYEUR()?vDossiers():"","#ffb020",1]};
 let inscr=false;
 function vInscription(){const ch=(id,l,t="text",x="")=>`<label for="${id}">${l}</label>${t==="area"?`<textarea id="${id}" rows="3" ${x}></textarea>`:`<input id="${id}" type="${t}" ${x}>`}`;
  return`<div class="login"><img src="logo.png" alt="Kédougou Soleils" style="width:90px"><h1 style="text-align:center;margin:6px 0 2px">Inscription au foyer</h1><p class="mut" style="text-align:center;margin:0 0 10px">Remplis ta fiche. Valéry et Béa te répondront.</p>
- <form id="insf"><div class="fphoto small" id="insph"><span>📷</span></div><button type="button" class="btn sec" id="insphoto" style="width:100%">Ajouter ma photo</button>
+ <form id="insf"><div class="fphoto small" id="insph" style="cursor:pointer"><span>📷</span></div><button type="button" class="btn sec" id="insphoto" style="width:100%">Ajouter ma photo</button>
  <p class="mut" style="margin:8px 0 0">Tout est obligatoire (*). Une fiche incomplète ne sera pas étudiée.</p>
  ${ch("i_nom","Nom et prénoms *","text","required autocomplete=\"name\"")}${ch("i_court","Prénom usuel *","text","required")}${ch("i_chr","Prénom chrétien (si tu en as un)")}${ch("i_trad","Prénom traditionnel")}${ch("i_autre","Autre prénom")}
  ${ch("i_naiss","Date de naissance sur les papiers *","text","required placeholder=\"jj/mm/aaaa\" inputmode=\"numeric\"")}${ch("i_naissR","Date de naissance réelle (si différente)","text","placeholder=\"jj/mm/aaaa\" inputmode=\"numeric\"")}${ch("i_vil","Village d'origine (et distance) *","text","required")}${ch("i_eth","Ethnie *","text","required")}${ch("i_tel","Téléphone *","tel","required")}
@@ -903,7 +934,8 @@ document.addEventListener("click",async e=>{
  if(focus&&e.target.closest(".orbit")&&!e.target.closest(".lune")){const o=$(".orbit");focus="";teinte("");o.classList.remove("focus");o.dataset.focus="";o.querySelectorAll(".pw.on").forEach(x=>x.classList.remove("on"));return}
  if(e.target.id==="goinscr"){inscr=true;insPhoto="";render();scrollTo(0,0);return}
  if(e.target.id==="insback"){inscr=false;render();scrollTo(0,0);return}
- if(e.target.id==="insphoto"){const ph=await photo(560,.7,false,42000);if(!ph)return;if(ph.length>44000)return toast("Photo trop lourde, essaie une autre.");insPhoto=ph;$("#insph").innerHTML=`<img src="${ph}" alt="">`;return}
+ if(e.target.id==="insphoto"){const ph=await photoCadree();if(!ph)return;if(ph.length>44000)return toast("Photo trop lourde, essaie une autre.");insPhoto=ph;$("#insph").innerHTML=`<img src="${ph}" alt="">`;return}
+ if(e.target.closest("#insph")&&insPhoto){const ph=await cadrer(insPhoto);if(ph){insPhoto=ph;$("#insph").innerHTML=`<img src="${ph}" alt="">`}return}
  const tr=e.target.closest("[data-tri]");if(tr){triL=tr.dataset.tri;render();return}
  const an=e.target.closest("[data-an]");if(an){anneeL=an.dataset.an;render();return}
  const rce=e.target.closest("[data-rcell]");if(rce){const n=rce.dataset.rcell,r=rce.dataset.rr;if(n!==data.me.nom&&!CREA())return;if(tardRepas(repasJ,r)){toast("Trop tard pour le "+(r==="dej"?"déjeuner (avant midi)":"dîner (avant 18 h)")+" : préviens Bouky, Béa ou Valéry.","#ef3d4f");return}const nx=CYCLE[etatRepas(repasJ,r,n)];push({t:"repas",date:repasJ,r,etat:nx,...(n!==data.me.nom?{pour:n}:{})});toast((n===data.me.nom?"":n+" : ")+(r==="dej"?"déjeuner":"dîner")+" "+(nx==="abs"?"✕ absent":nx==="garde"?"+1 repas gardé":"✓ présent"),nx==="abs"?"#ef3d4f":nx==="garde"?"#ffa31a":"#3ddc84");return}
