@@ -119,7 +119,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v185";
+const VERSION="v186";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -356,7 +356,7 @@ function vPaiements(){
   return`<tr><th scope="row">${PAYEUR()?`<a href="#" data-dep="${esc(depCle(j))}" style="color:#fff;text-decoration:underline">${esc(j.court)}</a>`:esc(j.court)}${j.part!==5000?`<br><small>${F(j.part)}</small>`:""}</th>${cells}<td class="n ${paid<due?"warn":""}">${F(paid-due)}</td></tr>`}).join("");
  return`<h1>Participations au foyer</h1><p class="mut">${PAYEUR()?"Touche une case pour noter un paiement.":"Seuls Valéry et Béa passent une case au vert."} Vert = payé, orange = en partie (en milliers de F), rouge = pas payé.</p>
  <div class="scroll"><table><thead><tr><th>Jeune</th>${ms.map(m=>`<th style="text-align:center">${mlab(m)}</th>`).join("")}<th class="n">Reste</th></tr></thead><tbody>${rows||`<tr><td>Aucun jeune</td></tr>`}</tbody></table></div>`}
-const MOTIFS_DEP=["Participation 5 000","Inscription","Fournitures","Sac d'école","Loyer (étudiant)","Électricité (étudiant)","Nourriture (étudiant)","Repas","Hygiène","Lessive / savon","Transport","Santé","Téléphone / crédit","Internet","Habits","Cadeau (anniversaire ou autre)","Autre"];
+const MOTIFS_DEP=["Participation 5 000","Inscription","Fournitures","Sac d'école","Loyer (étudiant)","Électricité (étudiant)","Nourriture (étudiant)","Alimentation","Hygiène","Lessive / savon","Transport","Santé","Téléphone / crédit","Internet","Habits","Cadeau (anniversaire ou autre)","Autre"];
 const REMB=/^↩ Remboursement/,PRET=/^🤝 Prêt/;const dv=d=>REMB.test(d.motif||"")?-d.montant:d.montant;
 function pretEtat(l){let tot=0;const par={},dus=[];l.forEach(d=>{const m=d.motif||"";if(PRET.test(m)){tot+=d.montant;par[d.payeur||"Valéry"]=(par[d.payeur||"Valéry"]||0)+d.montant;const u=(m.match(/⏰ (\d{4}-\d{2}-\d{2})/)||[])[1];if(u)dus.push(u)}else if(REMB.test(m))tot-=d.montant});if(tot<=0)return null;dus.sort();const du=dus[0]||"",k=du?Math.round((new Date(du+"T12:00")-new Date(today()+"T12:00"))/864e5):null;return{tot,par,du,k}}
 function pretTxt(e){const s=Object.values(e.par).reduce((a,v)=>a+v,0),l=Object.entries(e.par).map(([p,v])=>F(v)+" à "+(/^b/i.test(p)?"Béatrice":/^ks/i.test(p)?"l'association":"Valéry")).join(", ");return s>e.tot?"Prêté : "+l+" · déjà rendu "+F(s-e.tot):l}
