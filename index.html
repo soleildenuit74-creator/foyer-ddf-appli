@@ -123,7 +123,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v188";
+const VERSION="v189";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -927,7 +927,7 @@ const VIEWS={accueil:["Accueil",vPlanetes,"#f2b705"],alertes:["Alertes",vAlertes
 let inscr=false;
 function vInscription(){
  return`<div class="login" style="max-width:560px;padding:16px 14px"><img src="logo.png" alt="Kédougou Soleils" style="width:90px"><h1 style="text-align:center;margin:6px 0 2px">Inscription au foyer</h1><p class="mut" style="text-align:center;margin:0 0 10px">Remplis ta fiche. Valéry et Béa te répondront.</p>
- <div style="border:2px solid #ffd000;border-radius:16px;padding:10px 12px;margin:0 0 14px;background:rgba(255,208,0,.12)"><b style="color:#ffd000">✋ Tu es déjà au foyer ?</b><p style="margin:4px 0 8px">Ne remplis pas cette fiche, elle est pour les nouveaux. Connecte-toi avec le nom et le code que Valéry t'a envoyés.</p><button type="button" class="btn sec" id="insback" style="width:100%">Me connecter</button></div>
+ <div style="border:2px solid #ffd000;border-radius:16px;padding:10px 12px;margin:0 0 14px;background:rgba(255,208,0,.12);text-align:center"><b style="color:#ffd000;font-size:18px">✋ Tu es déjà au foyer ?</b><p style="margin:4px 0 8px">Ne remplis pas cette fiche, elle est pour les nouveaux. Connecte-toi avec le nom et le code que Valéry t'a envoyés.</p><button type="button" class="btn sec" id="insback" style="width:100%">Me connecter</button></div>
  <form id="insf" novalidate><div class="fphoto small" id="insph" style="cursor:pointer;width:150px"><span>📷</span></div><div class="fnom" id="insid" aria-live="polite" style="text-align:center;font-size:21px;line-height:1.25;margin:0 0 10px"></div><button type="button" class="btn" id="insphoto" style="width:100%;background:linear-gradient(135deg,#ff6a00,#ffb020);color:#1a0f00;font-weight:900">📷 Ajouter ma photo *</button>
  <p class="mut" style="margin:8px 0 0">Tout ce qui a une étoile * est obligatoire.</p>
  ${ficheForm({insc:1})}
