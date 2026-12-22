@@ -117,7 +117,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 .tabed.serv .tlg{grid-template-columns:minmax(0,1fr) 94px minmax(0,34%)}.flh{display:flex;gap:6px;flex:none}.flh button{width:44px;height:44px;border-radius:12px;border:2px solid #ffd000;background:#1a1f3a;color:#ffd000;font-size:20px;font-weight:900}.flh button:disabled{opacity:.25}
 .svcard{border:3px solid #1fbf5a!important;box-shadow:0 0 0 1px rgba(31,191,90,.35),0 0 22px rgba(31,191,90,.25);display:flex;flex-direction:column;position:relative;z-index:1;overflow:visible}.svcard>.scroll{overflow:visible}.svcard .svt{border-collapse:separate;border-spacing:0 3px}.svcard .svt th,.svcard .svt td{padding:var(--pv,8px) 10px;font-size:17px;vertical-align:middle}.svcard .svt th[scope]{font-size:20px;font-weight:900;letter-spacing:.2px}
 .rech{margin:6px 0 4px;position:relative;z-index:6}.rech input{width:100%;font-size:18px;padding:12px 14px;border-radius:14px;border:2px solid #c13cff;background:#151a3f;color:#fff}.rechl{display:flex;align-items:center;gap:8px;margin-top:6px;padding:6px 8px;border-radius:12px;background:#1b2150;border:1px solid #3a4180}.rechl b{flex:1;font-size:18px}.rechl button{min-height:48px;padding:0 12px;border-radius:12px;border:0;font-weight:900;font-size:16px}.rechl .rd{background:#c13cff;color:#fff}.rechl .rf{background:#ffd000;color:#1a1200}
-.dpmj::placeholder{color:#d0001b;opacity:1}
+.dpmj::placeholder{color:#d0001b;opacity:1}.dpmj:focus::placeholder{color:transparent}
 .dpxo::placeholder{color:#5a3200;opacity:.8}
 .jsel:invalid,.jsel option[value=""]{color:#a06a00}.jsel option{color:#111;background:#fff}
 </style>
@@ -129,7 +129,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v231";
+const VERSION="v232";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
