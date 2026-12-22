@@ -130,7 +130,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v234";
+const VERSION="v235";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -330,7 +330,7 @@ function pushCarte(){if(pushEtat==="off")return`<button class="alert a-ko" id="p
  if(pushEtat==="non")return`<div class="alert a-part"><b>🔔 Notifications impossibles sur ce téléphone</b><span>Il faut iPhone avec iOS 16.4 ou plus (Réglages → Général → Informations), ou un Android avec Chrome.</span></div>`;
  if(pushEtat==="err")return`<div class="alert a-part"><b>🔔 Notifications : erreur</b><span>${esc(pushErr)}</span></div>`;
  if(pushEtat==="?"&&PAYEUR())return`<div class="alert a-part"><b>🔔 Notifications : chargement…</b><span>Si ce message reste, vérifie ta connexion puis touche ↻ Actualiser.</span></div>`;
- if(pushEtat==="on"&&PAYEUR())return`<div class="alert a-ok"><b>🔔 Notifications activées sur ce téléphone</b><span>Tu peux lancer testNotif dans Apps Script.</span></div>`;return""}
+ return""}
 function vVie(){return`<h1>Vie aux DDF</h1><p class="mut">Ce qu'on remplit chaque mois et chaque jour.</p><div class="moons">${[["paiements","Paiements","#2fa84f"],["ecoles","Écoles","#1f62d6"],["compteurs","Compteurs","#e3264a"]].map(([k,n,c])=>`<button class="moon" data-go="${k}" style="--c:${c}"><i></i>${n}</button>`).join("")}</div>`}
 function vAccueil(){
  const m=thisMonth(),jeunes=data.jeunes.filter(j=>j.part>0),out=[];
@@ -368,7 +368,6 @@ function vAccueil(){
  const mf=(data.fiches||[]).find(f=>f.lui);
  if(mf&&!mf.verifiee)out.unshift(`<button class="alert a-ko" data-fiche="${esc(mf.nom)}"><b>📝 Ta fiche profil t'attend</b><span>Ouvre-la, complète ce qui manque, corrige si besoin, puis touche « Ma fiche est juste ».</span></button>`);
  {const sv=monService();if(sv)out.push(`<button class="alert a-part" data-go="services" style="border-left-color:${SERV_COUL[sv]||"#1fbf5a"}"><b>🧹 Ton service cette quinzaine : ${esc(svNom(sv))}</b><span>À faire chaque jour.</span></button>`)}
- if(CREA()&&data.rotation&&rotFaite())out.push(`<button class="alert a-ok" data-go="services"><b>✓ Rotation des services faite le ${esc(data.rotation.le.slice(8)+"/"+data.rotation.le.slice(5,7))}${data.rotation.par?" par "+esc(data.rotation.par):""}</b><span>C'est acté pour cette quinzaine.</span></button>`);
  if(CREA()&&data.rotation&&!rotFaite())out.push(`<button class="alert a-ko" data-go="services"><b>🔄 Nouvelle quinzaine : fais la rotation des services</b><span>Dans Services, touche « Faire la rotation ».</span></button>`);
  if(PAYEUR()&&ecartServices())out.push(`<button class="alert a-ko" data-go="services"><b>⚠️ Rotation des services : le compte n'est pas bon</b><span>${esc(ecartServices())}</span></button>`);
  if(data.inventaire&&data.inventaire.length&&titulaire(SV_INV)===data.me.nom&&!(data.comptages||[]).some(c=>c.date>=debutQuinz()))out.push(`<button class="alert a-ko" data-go="inventaire"><b>📦 Ton service : l'inventaire du matériel</b><span>Compte tout le matériel de la liste et enregistre-le.</span></button>`);
