@@ -134,7 +134,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v248";
+const VERSION="v249";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -355,7 +355,7 @@ function vAccueil(){
  data.compteurs.forEach(c=>{const y=addDays(today(),-1),a=releveOf(c.id,y),b=releveOf(c.id,addDays(y,-1));if(a&&b&&a.index-b.index>c.sj)out.push(`<button class="alert a-part" data-go="compteurs"><b>${esc(c.nom)} : ${nf(a.index-b.index)} ${esc(c.u)} hier</b><span>au-dessus du seuil de ${nf(c.sj)} ${esc(c.u)} par jour</span></button>`)});
  if(role()!=="jeune"){
   const users=data.utilisateurs.filter(u=>u.role==="jeune").map(u=>u.nom),abs=users.filter(n=>!data.connexions.includes(n));
-  out.push(`<div class="alert ${abs.length?"a-ko":"a-ok"}"><b>Connexion du jour : ${users.length-abs.length} jeunes sur ${users.length}</b><span class="cnx">${users.map(n=>`<i class="${abs.includes(n)?"cno":"cok"}">${esc(affNom(n))}</i>`).join("")}</span></div>`);
+  out.push(`<div class="alert ${abs.length?"a-ko":"a-ok"}"><b>Connexion du jour : ${users.length-abs.length} jeunes sur ${users.length}</b><span class="cnx">${users.map(n=>{const h=(data.connexH||{})[n];return`<i class="${abs.includes(n)?"cno":"cok"}">${esc(affNom(n))}${h&&!abs.includes(n)?` <b style="font-weight:900;opacity:.85">${esc(String(h).slice(0,5))}</b>`:""}</i>`}).join("")}</span></div>`);
   const fa=data.factures.filter(f=>!f.reglee);if(fa.length)out.push(`<button class="alert a-part" data-go="compteurs"><b>${fa.length} facture${fa.length>1?"s":""} à régler</b><span>${esc(fa.map(f=>(f.c.startsWith("EAU")?"SENEAU":"SENELEC")+" "+mlab(f.mois)+(f.echeance?" avant le "+f.echeance.split("-").reverse().slice(0,2).join("/"):"")).join(" · "))}</span></button>`)}
  {const an=annivs(PAYEUR());if(an.length)out.unshift(`<div class="alert a-ok annivA"><b>🎂 Joyeux anniversaire ${esc(an.map(f=>f.court).join(", "))} !</b><span>${an.some(f=>f.lui)?"Tout le foyer te souhaite une belle journée.":"Pense à lui souhaiter aujourd'hui."}</span></div>`)}
  if(PAYEUR())annivProches().forEach(({f,x,j})=>{const an=String(x.getFullYear()),ok=f.annivEnvoye===an,quand=j===0?"aujourd'hui":j===1?"demain":"dans "+j+" jours";
