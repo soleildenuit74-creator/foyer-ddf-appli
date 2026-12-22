@@ -115,7 +115,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 .login img{display:block;width:150px;margin:0 auto 10px}
 .toast{position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:99;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.5);background:#f2b705;color:#05050f;font-weight:700;border-radius:12px;padding:12px 14px;font-size:14px}
 .tabed.serv .tlg{grid-template-columns:minmax(0,1fr) 94px minmax(0,34%)}.flh{display:flex;gap:6px;flex:none}.flh button{width:44px;height:44px;border-radius:12px;border:2px solid #ffd000;background:#1a1f3a;color:#ffd000;font-size:20px;font-weight:900}.flh button:disabled{opacity:.25}
-.svcard{border:3px solid #1fbf5a!important;box-shadow:0 0 0 1px rgba(31,191,90,.35),0 0 22px rgba(31,191,90,.25);display:flex;flex-direction:column;position:relative;z-index:1;overflow:visible}.svcard>.scroll{overflow:visible}.svcard .svt{border-collapse:separate;border-spacing:0 3px}.svcard .svt th,.svcard .svt td{padding:var(--pv,8px) 10px;font-size:16px;vertical-align:middle}
+.svcard{border:3px solid #1fbf5a!important;box-shadow:0 0 0 1px rgba(31,191,90,.35),0 0 22px rgba(31,191,90,.25);display:flex;flex-direction:column;position:relative;z-index:1;overflow:visible}.svcard>.scroll{overflow:visible}.svcard .svt{border-collapse:separate;border-spacing:0 3px}.svcard .svt th,.svcard .svt td{padding:var(--pv,8px) 10px;font-size:16px;vertical-align:middle}.svcard .svt th[scope]{font-size:20px;font-weight:900;letter-spacing:.2px}
 </style>
 </head>
 <body>
@@ -125,7 +125,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v214";
+const VERSION="v215";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
