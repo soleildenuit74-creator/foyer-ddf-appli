@@ -114,6 +114,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 .login{max-width:420px;margin:24px auto}
 .login img{display:block;width:150px;margin:0 auto 10px}
 .toast{position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:99;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.5);background:#f2b705;color:#05050f;font-weight:700;border-radius:12px;padding:12px 14px;font-size:14px}
+.tabed.serv .tlg{grid-template-columns:minmax(0,1fr) 94px minmax(0,34%)}.flh{display:flex;gap:6px;flex:none}.flh button{width:44px;height:44px;border-radius:12px;border:2px solid #ffd000;background:#1a1f3a;color:#ffd000;font-size:20px;font-weight:900}.flh button:disabled{opacity:.25}
 </style>
 </head>
 <body>
@@ -123,7 +124,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v210";
+const VERSION="v211";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -675,8 +676,8 @@ function popCuisine(){if(!cfg||!data||!estCuisine()||new Date().getHours()<11||d
  o.onclick=e=>{if(e.target.id==="cuisok"||e.target===o)o.remove()};document.body.appendChild(o);return true}
 /* Écran pour arranger le tableau : glisser un prénom (il échange sa place), glisser un service (sa ligne se déplace), créer un service sur une ligne vide. */
 function modifTableau(){if(!CREA())return;let L=lignesServ(),off=[...(data.servicesOff||[])],mode="noms",sel=-1,neuf=-1,change=false;const q0=rotQ(),d=document.createElement("dialog");d.className="tabed";document.body.appendChild(d);
- const dessine=()=>{const y=d.scrollTop;d.innerHTML=`<div class="hautt"><h2 style="margin:0 0 8px">✋ Modifier le tableau</h2><div class="modes"><button type="button" data-mode="noms" class="${mode==="noms"?"on":""}">👤 Déplacer les prénoms</button><button type="button" data-mode="serv" class="${mode==="serv"?"on":""}">📋 Ordre des services</button></div><p class="mut" style="margin:8px 0 0">${mode==="noms"?"Glisse un prénom sur un autre : ils échangent leur place. Ou touche les deux prénoms, l'un après l'autre. Touche un service pour le mettre hors saison.":"Glisse un service vers le haut ou le bas. Le prénom suit son service."}</p></div>
- ${L.map((l,i)=>`<div class="tlg" data-i="${i}">${neuf===i?`<form class="nv"><input maxlength="40" placeholder="Nom du service" aria-label="Nom du nouveau service"><button>OK</button></form>`:l.sv?`<div class="sv ${mode==="serv"?"prise but":""}" data-gris="${i}" role="button" style="--sc:${servCoul(l.sv)}">${esc(l.sv)}</div>`:`<button type="button" class="sv vide" data-neuf="${i}">＋ Créer un service</button>`}<div class="pr ${l.nom?"":"vide"} ${mode==="noms"?"but"+(l.nom?" prise":""):""} ${sel===i?"choisi":""}">${esc(l.nom||"– personne –")}</div></div>`).join("")}
+ const dessine=()=>{const y=d.scrollTop;d.classList.toggle("serv",mode==="serv");d.innerHTML=`<div class="hautt"><h2 style="margin:0 0 8px">✋ Modifier le tableau</h2><div class="modes"><button type="button" data-mode="noms" class="${mode==="noms"?"on":""}">👤 Déplacer les prénoms</button><button type="button" data-mode="serv" class="${mode==="serv"?"on":""}">📋 Ordre des services</button></div><p class="mut" style="margin:8px 0 0">${mode==="noms"?"Glisse un prénom sur un autre : ils échangent leur place. Ou touche les deux prénoms, l'un après l'autre. Touche un service pour le mettre hors saison.":"Touche ▲ ou ▼ pour monter ou descendre un service (ou glisse-le). Le prénom suit son service."}</p></div>
+ ${L.map((l,i)=>`<div class="tlg" data-i="${i}">${neuf===i?`<form class="nv"><input maxlength="40" placeholder="Nom du service" aria-label="Nom du nouveau service"><button>OK</button></form>`:l.sv?`<div class="sv ${mode==="serv"?"prise but":""}" data-gris="${i}" role="button" style="--sc:${servCoul(l.sv)}">${esc(l.sv)}</div>`:`<button type="button" class="sv vide" data-neuf="${i}">＋ Créer un service</button>`}${mode==="serv"?`<span class="flh">${l.sv?`<button type="button" data-up="${i}" ${i?"":"disabled"} aria-label="Monter">▲</button><button type="button" data-dn="${i}" ${i<L.filter(z=>z.sv).length-1?"":"disabled"} aria-label="Descendre">▼</button>`:""}</span>`:""}<div class="pr ${l.nom?"":"vide"} ${mode==="noms"?"but"+(l.nom?" prise":""):""} ${sel===i?"choisi":""}">${esc(l.nom||"– personne –")}</div></div>`).join("")}
  ${off.length?`<h3 style="margin:18px 0 4px;color:#9aa3c7">🌦️ Hors saison</h3><p class="mut" style="margin:0 0 8px">Touche un service gris pour le remettre.</p>${off.map((x,i)=>`<div class="tlg hs"><button type="button" class="sv gris" data-remet="${i}">${esc(x)}</button>${SERVICES_TOUS.includes(x)?"":`<button type="button" class="btn sec" data-suppr="${i}">🗑 Supprimer</button>`}</div>`).join("")}`:""}
  <div class="basb"><button type="button" class="btn" data-ok style="flex:2;background:#1fbf5a;color:#000;font-weight:900" ${change?"":"disabled"}>✅ Enregistrer</button><button type="button" class="btn sec" data-non style="flex:1">Annuler</button></div>`;d.scrollTop=y;const f=d.querySelector("form.nv input");if(f)f.focus()};
  const echange=(a,b)=>{if(a===b)return;[L[a].nom,L[b].nom]=[L[b].nom,L[a].nom];change=true};
@@ -696,7 +697,9 @@ function modifTableau(){if(!CREA())return;let L=lignesServ(),off=[...(data.servi
  d.onclick=e=>{e.stopPropagation();if(glisse)return;const t=e.target,b=x=>t.closest("["+x+"]");let x;
   if(x=b("data-mode")){mode=x.dataset.mode;sel=neuf=-1;return dessine()}
   if(x=b("data-neuf")){neuf=+x.dataset.neuf;sel=-1;return dessine()}
-  if(x=b("data-gris")){const l=L[+x.dataset.gris];if(l.sv===SERVICES_TOUS[0])return alert("Le contrôleur est toujours nécessaire, pour les compteurs.");off.push(l.sv);l.sv="";sel=neuf=-1;change=true;range();return dessine()}
+  if(x=b("data-up")){deplace(+x.dataset.up,+x.dataset.up-1);return dessine()}
+  if(x=b("data-dn")){deplace(+x.dataset.dn,+x.dataset.dn+1);return dessine()}
+  if(mode==="noms"&&(x=b("data-gris"))){const l=L[+x.dataset.gris];if(l.sv===SERVICES_TOUS[0])return alert("Le contrôleur est toujours nécessaire, pour les compteurs.");off.push(l.sv);l.sv="";sel=neuf=-1;change=true;range();return dessine()}
   if(x=b("data-remet")){const s=off.splice(+x.dataset.remet,1)[0],l=L.find(z=>!z.sv);if(l)l.sv=s;else L.push({sv:s,nom:""});sel=neuf=-1;change=true;range();return dessine()}
   if(x=b("data-suppr")){if(!confirm("Supprimer pour de bon le service « "+off[+x.dataset.suppr]+" » ?"))return;off.splice(+x.dataset.suppr,1);change=true;return dessine()}
   if(b("data-non")){if(!change||confirm("Quitter sans enregistrer ?"))fin();return}
