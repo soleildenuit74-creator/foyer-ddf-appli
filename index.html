@@ -120,6 +120,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 .dpmj::placeholder{color:#d0001b;opacity:1}.dpmj:focus::placeholder{color:transparent}
 .dpxo::placeholder{color:#5a3200;opacity:.8}
 .jsel:invalid,.jsel option[value=""]{color:#a06a00}.jsel option{color:#111;background:#fff}
+[data-swk]{touch-action:pan-y}.cnx{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.cnx i{font-style:normal;font-weight:800;font-size:.85rem;border-radius:8px;padding:2px 7px}.cnx .cok{background:#1fbf5a;color:#04220f}.cnx .cno{background:#e3263a;color:#fff}
 </style>
 </head>
 <body>
@@ -129,7 +130,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v233";
+const VERSION="v234";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -284,6 +285,15 @@ function orbit(){
  if(CREA())MOONS.admin=PAYEUR()?[["messages","Créer un message","#ff6fb5",68,24],["reglages","Limites eau élec","#14b8a6",30,42],["resultats","Résultats scolaires","#1fa64a",74,56],["inscriptions","Demandes d'entrée","#3d8bff",28,72],["dossiers","Dossiers","#ffb020",68,87]]:[["messages","Créer un message","#ff6fb5",40,40]];
  const moons=Object.entries(MOONS).map(([pid,ms])=>`<div class="moonset" data-for="${pid}"><svg class="beams" viewBox="0 0 100 128" preserveAspectRatio="none">${ms.map(([id,n,c,x,y],k)=>`<line x1="17" y1="${10*1.28}" x2="${x}" y2="${y*1.28}" stroke="${c}" style="animation-delay:${.25+k*.12}s"/><line class="pulse" data-k="${k}" x1="17" y1="${10*1.28}" x2="${x}" y2="${y*1.28}" stroke="#fff" style="color:${c}"/>`).join("")}</svg>${ms.map(([id,n,c,x,y],k)=>`<button class="lune" data-go="${id}" style="left:${x}%;top:${y}%;--c:${c};animation-delay:${.45+k*.12}s"><i></i><b>${id==="compteurs"?"Eau<br>Électricité":id==="listing"?"Listing<br>foyer":id==="resultats"?"Résultats<br>scolaires":id==="messages"?"Créer un<br>message":id==="inscriptions"?"Demandes<br>d'entrée":id==="reglages"?"Limites<br>eau élec":n}</b></button>`).join("")}</div>`).join("");
  return`<div class="orbit${focus?" focus":""}" data-focus="${focus||""}">${moons}<div class="sun" data-planet="ks" role="button" aria-label="Kédougou Soleils"><img class="float" src="logo.png" alt="Kédougou Soleils"></div>${pl}</div>`}
+const alCle=h=>{const m=/<b>([\s\S]*?)<\/b>/.exec(h);return m?m[1].replace(/<[^>]+>/g,"").replace(/\d+/g,"#").slice(0,80):""};
+function alSet(){try{return new Set(JSON.parse(localStorage.getItem("ddf.masq."+today())||"[]"))}catch(e){return new Set()}}
+function alMasq(out){const S=alSet();return out.filter(h=>!S.has(alCle(h))).map(h=>h.replace(/^<(button|div) class="alert/,(m)=>m.replace("class=",`data-swk="${esc(alCle(h))}" class=`)))}
+function alMasqN(){return alSet().size}
+(()=>{let g=null;document.addEventListener("pointerdown",e=>{const a=e.target.closest&&e.target.closest("[data-swk]");if(!a)return;g={a,x:e.clientX,y:e.clientY,dx:0,on:false}},{passive:true});
+document.addEventListener("pointermove",e=>{if(!g)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;if(!g.on){if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.5)g.on=true;else if(Math.abs(dy)>12){g=null;return}else return}g.dx=Math.min(0,dx);g.a.style.transition="none";g.a.style.transform=`translateX(${g.dx}px)`;g.a.style.opacity=String(Math.max(.2,1+g.dx/300))},{passive:true});
+const fin=()=>{if(!g)return;const k=g;g=null;if(!k.on)return;k.a.style.transition="transform .2s,opacity .2s";if(k.dx<-90){k.a.style.transform="translateX(-110%)";k.a.style.opacity="0";const S=alSet();S.add(k.a.dataset.swk);try{localStorage.setItem("ddf.masq."+today(),JSON.stringify([...S]))}catch(e){}setTimeout(()=>{try{render()}catch(e){}},220)}else{k.a.style.transform="";k.a.style.opacity=""}k.a.dataset.noclick="1";setTimeout(()=>{delete k.a.dataset.noclick},350)};
+document.addEventListener("pointerup",fin);document.addEventListener("pointercancel",fin);
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("[data-noclick]");if(a){e.stopPropagation();e.preventDefault();return}if(e.target.id==="alreset"){try{localStorage.removeItem("ddf.masq."+today())}catch(x){}render()}},true)})();
 function nbAlertes(){return(vAccueil().match(/class="alert a-(ko|part)"/g)||[]).length}
 function annivs(tous){const d=new Date(),k=pad(d.getDate())+"/"+pad(d.getMonth()+1),cur=ANNEE_COURANTE();
  return(data.fiches||[]).filter(f=>f.anniv===k&&!f.deces&&(tous||String(f.annees||"").includes(cur)||f.lui))}
@@ -340,7 +350,7 @@ function vAccueil(){
  data.compteurs.forEach(c=>{const y=addDays(today(),-1),a=releveOf(c.id,y),b=releveOf(c.id,addDays(y,-1));if(a&&b&&a.index-b.index>c.sj)out.push(`<button class="alert a-part" data-go="compteurs"><b>${esc(c.nom)} : ${nf(a.index-b.index)} ${esc(c.u)} hier</b><span>au-dessus du seuil de ${nf(c.sj)} ${esc(c.u)} par jour</span></button>`)});
  if(role()!=="jeune"){
   const users=data.utilisateurs.filter(u=>u.role==="jeune").map(u=>u.nom),abs=users.filter(n=>!data.connexions.includes(n));
-  out.push(`<div class="alert ${abs.length?"a-ko":"a-ok"}"><b>Connexion du jour : ${users.length-abs.length} jeunes sur ${users.length}</b><span>${abs.length?"Pas encore connectés : "+esc(abs.join(", ")):"Tout le monde s'est connecté"}</span></div>`);
+  out.push(`<div class="alert ${abs.length?"a-ko":"a-ok"}"><b>Connexion du jour : ${users.length-abs.length} jeunes sur ${users.length}</b><span class="cnx">${users.map(n=>`<i class="${abs.includes(n)?"cno":"cok"}">${esc(affNom(n))}</i>`).join("")}</span></div>`);
   const fa=data.factures.filter(f=>!f.reglee);if(fa.length)out.push(`<button class="alert a-part" data-go="compteurs"><b>${fa.length} facture${fa.length>1?"s":""} à régler</b><span>${esc(fa.map(f=>(f.c.startsWith("EAU")?"SENEAU":"SENELEC")+" "+mlab(f.mois)+(f.echeance?" avant le "+f.echeance.split("-").reverse().slice(0,2).join("/"):"")).join(" · "))}</span></button>`)}
  {const an=annivs(PAYEUR());if(an.length)out.unshift(`<div class="alert a-ok annivA"><b>🎂 Joyeux anniversaire ${esc(an.map(f=>f.court).join(", "))} !</b><span>${an.some(f=>f.lui)?"Tout le foyer te souhaite une belle journée.":"Pense à lui souhaiter aujourd'hui."}</span></div>`)}
  if(PAYEUR())annivProches().forEach(({f,x,j})=>{const an=String(x.getFullYear()),ok=f.annivEnvoye===an,quand=j===0?"aujourd'hui":j===1?"demain":"dans "+j+" jours";
@@ -365,7 +375,7 @@ function vAccueil(){
  if(PAYEUR()&&data.fiches?.length){const nv=data.fiches.filter(f=>!f.verifiee&&!f.deces&&!estCaution(f)&&String(f.annees||"").includes(ANNEE_COURANTE()));if(nv.length)out.push(`<button class="alert a-part" data-go="listing"><b>${nv.length} fiche${nv.length>1?"s":""} profil pas encore vérifiée${nv.length>1?"s":""}</b><span>${esc(nv.map(f=>f.court).join(", "))}</span></button>`)}
  const sr=data.frais.filter(f=>!f.recu&&(!f.mois||f.mois<=m));
  if(sr.length)out.push(`<button class="alert a-ko" data-go="ecoles"><b>${sr.length} frais d'école sans reçu</b><span>Pas de vert sans reçu${PAYEUR()?" : touche un frais pour ajouter la photo":""}</span></button>`);
- return`<h2 style="margin-top:6px">Bonjour ${esc(data.me.nom)}</h2><p class="mut" style="margin-top:2px">${new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})} · ce qui demande ton attention</p>${out.join("")}`}
+ return`<h2 style="margin-top:6px">Bonjour ${esc(data.me.nom)}</h2><p class="mut" style="margin-top:2px">${new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})} · ce qui demande ton attention</p>${alMasq(out).join("")}${alMasqN()?`<button class="btn sec" id="alreset" style="width:100%;margin-top:10px;min-height:38px;font-size:.85rem;opacity:.8">↩ Réafficher ${alMasqN()} alerte${alMasqN()>1?"s":""} effacée${alMasqN()>1?"s":""} aujourd'hui</button>`:""}<p class="mut" style="text-align:center;font-size:.8rem;margin-top:8px">Glisse une alerte vers la gauche pour l'effacer jusqu'à demain.</p>`}
 const cName=id=>data.compteurs.find(c=>c.id===id)?.nom||id;
 function vPaiements(){
  const js=data.jeunes.filter(j=>j.part>0),ms=data.mois;
