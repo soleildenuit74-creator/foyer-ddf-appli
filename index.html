@@ -116,6 +116,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 .toast{position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:99;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.5);background:#f2b705;color:#05050f;font-weight:700;border-radius:12px;padding:12px 14px;font-size:14px}
 .tabed.serv .tlg{grid-template-columns:minmax(0,1fr) 94px minmax(0,34%)}.flh{display:flex;gap:6px;flex:none}.flh button{width:44px;height:44px;border-radius:12px;border:2px solid #ffd000;background:#1a1f3a;color:#ffd000;font-size:20px;font-weight:900}.flh button:disabled{opacity:.25}
 .svcard{border:3px solid #1fbf5a!important;box-shadow:0 0 0 1px rgba(31,191,90,.35),0 0 22px rgba(31,191,90,.25);display:flex;flex-direction:column;position:relative;z-index:1;overflow:visible}.svcard>.scroll{overflow:visible}.svcard .svt{border-collapse:separate;border-spacing:0 3px}.svcard .svt th,.svcard .svt td{padding:var(--pv,8px) 10px;font-size:17px;vertical-align:middle}.svcard .svt th[scope]{font-size:20px;font-weight:900;letter-spacing:.2px}
+.rech{margin:6px 0 4px;position:relative;z-index:6}.rech input{width:100%;font-size:18px;padding:12px 14px;border-radius:14px;border:2px solid #c13cff;background:#151a3f;color:#fff}.rechl{display:flex;align-items:center;gap:8px;margin-top:6px;padding:6px 8px;border-radius:12px;background:#1b2150;border:1px solid #3a4180}.rechl b{flex:1;font-size:18px}.rechl button{min-height:48px;padding:0 12px;border-radius:12px;border:0;font-weight:900;font-size:16px}.rechl .rd{background:#c13cff;color:#fff}.rechl .rf{background:#ffd000;color:#1a1200}
 </style>
 </head>
 <body>
@@ -125,7 +126,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v216";
+const VERSION="v217";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -298,7 +299,10 @@ function pulser(){document.querySelectorAll(".beams line.pulse").forEach(l=>{if(
   const a=l.animate([{strokeDashoffset:3.5,opacity:0},{opacity:.8,offset:.2},{opacity:.8,offset:.85},{strokeDashoffset:-len,opacity:.2}],{duration:700+Math.random()*1300,easing:"ease-in"});
   a.onfinish=()=>{const m=set.querySelectorAll(".lune")[+l.dataset.k];if(m){m.classList.remove("flash");void m.offsetWidth;m.classList.add("flash");setTimeout(()=>m.classList.remove("flash"),950)}setTimeout(tour,300+Math.random()*3200)}};
  setTimeout(tour,700+Math.random()*2500)})}
-function vPlanetes(){const n=nbAlertes();return`<div class="home">${orbit()}<button class="bigalert ${n?"":"zero"}" data-go="alertes"><span class="bell">!</span>Alertes${n?`<b>${n}</b>`:" · tout va bien"}</button></div>`}
+const sansAcc=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+function rechBox(){if(!PAYEUR())return"";return`<div class="rech"><input id="rechq" type="search" enterkeyhint="go" autocomplete="off" placeholder="🔎 Tape un prénom (dépense, fiche)" aria-label="Chercher un jeune"><div id="rechr"></div></div>`}
+function rechListe(q){const n=sansAcc(q);if(!n)return"";const L=depGens().filter(j=>sansAcc(j.court+" "+j.nom).split(/[\s-]+/).some(w=>w.startsWith(n))).slice(0,5);if(!L.length)return`<p class="mut" style="margin:6px 4px">Personne avec ce prénom.</p>`;return L.map(j=>`<div class="rechl"><b>${esc(j.court)}</b><button type="button" class="rd" data-dep="${esc(j.nom)}">💸 Dépenses</button>${fichesDe().some(f=>f.nom===j.nom)?`<button type="button" class="rf" data-rfiche="${esc(j.nom)}">📄 Fiche</button>`:""}</div>`).join("")}
+function vPlanetes(){const n=nbAlertes();return`${rechBox()}<div class="home">${orbit()}<button class="bigalert ${n?"":"zero"}" data-go="alertes"><span class="bell">!</span>Alertes${n?`<b>${n}</b>`:" · tout va bien"}</button></div>`}
 function vAlertes(){return vAccueil()}
 /* ---------- Notifications (OneSignal) ---------- */
 const OS_APP="8cec6b61-a087-4e37-98a9-90a20c0faa38";let pushEtat="?",pushErr="";
@@ -601,7 +605,7 @@ function vParams(){const ligne=c=>{const[nm,ic]=CPT_NOM[c.id]||[c.nom,""],cb=/_C
  <button class="btn" id="saveparam" style="width:100%;margin-top:10px">Enregistrer</button>
  <h3 style="margin:16px 0 0">📊 Où en sont-ils ce mois-ci ?</h3><p class="mut" style="margin:2px 0 0;font-size:13px">Change une limite : les barres bougent tout de suite (pense à Enregistrer).</p><div id="pbars">${ouEnEst("")}</div></div>`}
 function majBarresParam(){const el=document.getElementById("pbars");if(!el)return;const old=data.compteurs.map(c=>[c.sm,c.prix]);document.querySelectorAll("[data-pp]").forEach(i=>{const c=data.compteurs.find(x=>x.id===i.dataset.pp),v=parseFloat(String(i.value).replace(/\s/g,"").replace(",","."));if(c&&v>0)c.prix=v});document.querySelectorAll("[data-pm][data-f]").forEach(i=>{const c=data.compteurs.find(x=>x.id===i.dataset.pm),f=parseFloat(String(i.value).replace(/\s/g,"").replace(",","."));if(c&&c.prix&&!isNaN(f))c.sm=f/c.prix});try{el.innerHTML=ouEnEst("")}finally{data.compteurs.forEach((c,k)=>{c.sm=old[k][0];c.prix=old[k][1]})}}
-document.addEventListener("input",e=>{if(e.target.matches&&e.target.matches("[data-pm][data-f],[data-pp]"))majBarresParam()});
+document.addEventListener("input",e=>{if(e.target.id==="rechq"){const o=document.getElementById("rechr");if(o)o.innerHTML=rechListe(e.target.value);return}if(e.target.matches&&e.target.matches("[data-pm][data-f],[data-pp]"))majBarresParam()});
 function ouvrirDemande(id){const x=(data.inscriptions||[]).find(z=>z.id===id);if(!x)return;ficheOuv="";const d=$("#dlg");d.className="plein";const bt=(st,t,c)=>`<button class="btn" data-insc="${esc(x.id)}" data-st="${st}" style="flex:1;min-height:52px;background:${c};color:#fff;font-weight:900">${t}</button>`;
  d.innerHTML=ficheHTML({...x,complet:1,dem:x}).replace(/<\/div>\s*$/,"")+`<div class="row" style="gap:8px;margin-top:14px">${/^En attente/.test(x.statut)?bt("Acceptée","✓ Accepter","#1fbf5a")+bt("Refusée","Refuser","#e3264a"):/^Refus/.test(x.statut)?bt("Acceptée","✓ Accepter","#1fbf5a")+bt("En attente","↩ Remettre en attente","#3d5bd0"):""}</div></div>`;
  d.onclick=ev=>{if(ev.target.id==="fclose"||ev.target===d){d.close();d.className=""}};if(!d.open)d.showModal();d.scrollTop=0}
@@ -1028,6 +1032,7 @@ document.addEventListener("click",async e=>{
  {const ac=e.target.closest("[data-abscal]");if(ac){e.preventDefault();const n=ac.dataset.abscal;if(n!==data.me.nom&&!CREA())return;ouvrirAbs(n);return}}
  {const ff=e.target.closest("[data-famf]");if(ff){e.preventDefault();const f=(data.fiches||[]).find(x=>x.nom===ff.dataset.famf);if(!f)return;const d=$("#dlg");d.innerHTML=famHTML(f);d.className="fichdep";if(!d.open)d.showModal();d.scrollTop=0;return}}
  {const df=e.target.closest("[data-depf]");if(df){e.preventDefault();const d=$("#dlg");d.innerHTML=depHTML(df.dataset.depf);d.className="fichdep";if(!d.open)d.showModal();d.scrollTop=0;return}}
+ {const rf=e.target.closest("[data-rfiche]");if(rf){e.preventDefault();ouvrirFiche(rf.dataset.rfiche);return}}
  {const dl=e.target.closest("[data-dep]");if(dl){e.preventDefault();const d=dialog(depHTML(dl.dataset.dep));d.className="fichdep";d.scrollTop=0;setTimeout(()=>{d.scrollTop=0;document.activeElement&&document.activeElement.blur&&document.activeElement.blur()},30);return}}
  if(e.target.id==="dppv"){const b=e.target,on=b.dataset.on!=="1";b.dataset.on=on?"1":"0";b.textContent=on?"🔒 Privé : Béatrice ne la voit pas":"🔓 Béatrice la voit";b.style.background=on?"#e3001b":"";b.style.color=on?"#fff":"";b.style.borderColor=on?"#fff":"#3ddc84";return}
  if(e.target.id==="dppr"){const b=e.target,on=b.dataset.on!=="1";b.dataset.on=on?"1":"0";b.textContent=on?"🤝 Prêt : il doit rembourser":"🤝 C'est un prêt ? (non)";b.style.background=on?"#ff9f1c":"";b.style.color=on?"#2a1400":"";const w=$("#dprw");if(w)w.style.display=on?"flex":"none";return}
