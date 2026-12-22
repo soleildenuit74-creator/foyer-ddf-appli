@@ -126,7 +126,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v218";
+const VERSION="v219";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -377,14 +377,16 @@ function pretEtat(l){let tot=0;const par={},dus=[];l.forEach(d=>{const m=d.motif
 function pretTxt(e){const s=Object.values(e.par).reduce((a,v)=>a+v,0),l=Object.entries(e.par).map(([p,v])=>F(v)+" à "+(/^b/i.test(p)?"Béatrice":/^ks/i.test(p)?"l'association":"Valéry")).join(", ");return s>e.tot?"Prêté : "+l+" · déjà rendu "+F(s-e.tot):l}
 function dette(nom){return depDe(nom).reduce((s,d)=>s+(PRET.test(d.motif||"")?d.montant:REMB.test(d.motif||"")?-d.montant:0),0)}
 const FILLE=/\b(ang[eè]le|awa|b[ée]a|b[ée]atrice|marie|fatou|aminata|mariama)\b/i;
-function depCle(j){const f=fichesDe().find(f=>f.nom===j.nom||f.court===j.court);return f?f.nom:j.nom}
+const wkey=n=>String(n||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().split(/[\s-]+/).filter(Boolean).sort().join(" ");
+const sousNom=(a,b)=>{const A=wkey(a).split(" "),B=wkey(b).split(" ");return A.length>1&&A.every(w=>B.includes(w))};
+function depCle(j){const f=fichesDe().find(f=>f.nom===j.nom||f.court===j.court||sousNom(j.nom,f.nom));return f?f.nom:j.nom}
 function depGens(){const cur=ANNEE_COURANTE(),fs=fichesDe().filter(f=>!f.deces&&String(f.annees||"").includes(cur));const out=fs.map(f=>{const j=data.jeunes.find(x=>x.nom===f.nom||x.court===f.court);return{nom:f.nom,court:f.court||f.nom,etu:false,classe:f.classe||(j&&j.classe)||""}});data.jeunes.forEach(j=>{if(!out.some(o=>o.nom===depCle(j)))out.push({nom:j.nom,court:j.court,etu:!j.part,classe:j.classe})});const BAS=[[/^[ée]mile|sadiakhou.*[ée]mile|[ée]mile.*sadiakhou/i,"Émile","Emile SADIAKHOU","Jeune travailleur (mission)","trav"],[/bindia/i,"Alain","Alain BINDIA","Étudiant","etu"],[/bangar/i,"Valéry B.","Valéry BANGAR","Étudiant","etu"]];
  const bas=BAS.map(([re,court,nom,lab,cat])=>{let i=out.findIndex(o=>re.test(o.nom)&&(cat!=="etu"||!/bindia/i.test(nom)||/alain/i.test(o.nom+o.court)));let o=i>=0?out.splice(i,1)[0]:{nom,court};o.etu=true;o.classe=lab;o.bas=cat;return o});
  const RESP=[[/bouk|boukary/i,"Bouki","Boukary CAMARA","Responsable du foyer"],[/alexis/i,"Alexis","Alexis Niapan KEITA","Père de Valéry"]];
  const resp=RESP.map(([re,court,nom,lab])=>{const i=out.findIndex(o=>re.test(o.nom+" "+o.court));const o=i>=0?out.splice(i,1)[0]:{nom,court};o.etu=true;o.classe=lab;o.bas="resp";return o});
  const tous=[...resp,...out.sort((a,b)=>a.court.localeCompare(b.court,"fr")).map(o=>(o.bas=o.bas||"eleve",o)),...bas];
  [...new Set((data.depenses||[]).map(d=>d.jeune))].filter(n=>n&&n!==FOYER_DEP&&!tous.some(o=>o.nom===n)).sort().forEach(n=>tous.push({nom:n,court:n,bas:"autre"}));return tous}
-function depDe(nom){return(data.depenses||[]).filter(d=>d.jeune===nom)}
+function depDe(nom){const k=wkey(nom);return(data.depenses||[]).filter(d=>d.jeune===nom||wkey(d.jeune)===k||(d.jeune!==nom&&sousNom(d.jeune,nom)&&!fichesDe().some(f=>f.nom===d.jeune)))}
 const FOYER_DEP="🏠 Foyer",MOTIFS_FOYER=["Alimentation du mois","Gaz","Eau","Électricité","Entretien / ménage","Réparations","Matériel","Internet","Transport","Inscriptions","Autre"];
 function vDepFoyer(){const m=thisMonth(),ds=(data.depenses||[]).filter(d=>d.jeune===FOYER_DEP).sort((a,b)=>String(b.date).localeCompare(String(a.date))),tm=ds.filter(d=>(d.date||"").slice(0,7)===m).reduce((s,d)=>s+d.montant,0),tt=ds.reduce((s,d)=>s+d.montant,0);
  return`<div class="card" style="margin-top:18px;border:2px solid #ff9f1c"><div style="display:flex;align-items:flex-end;gap:8px"><h2 style="margin:0;font-size:1rem;flex:1;color:#ff9f1c">🏠 Dépenses du foyer</h2><span style="text-align:right"><small style="opacity:.75">${mlab(m)}</small><br><b>${F(tm)}</b></span><span style="text-align:right;margin-left:10px"><small style="opacity:.75">Total année</small><br><b>${F(tt)}</b></span></div><p class="mut" style="margin:2px 0 8px;font-size:.78rem">Ce qui sert à tout le foyer (alimentation du mois, gaz, entretien…). Visible seulement par Valéry et Béatrice.</p>
