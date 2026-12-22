@@ -115,6 +115,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 .login img{display:block;width:150px;margin:0 auto 10px}
 .toast{position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:99;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.5);background:#f2b705;color:#05050f;font-weight:700;border-radius:12px;padding:12px 14px;font-size:14px}
 .tabed.serv .tlg{grid-template-columns:minmax(0,1fr) 94px minmax(0,34%)}.flh{display:flex;gap:6px;flex:none}.flh button{width:44px;height:44px;border-radius:12px;border:2px solid #ffd000;background:#1a1f3a;color:#ffd000;font-size:20px;font-weight:900}.flh button:disabled{opacity:.25}
+.svcard{border:3px solid #1fbf5a!important;box-shadow:0 0 0 1px rgba(31,191,90,.35),0 0 22px rgba(31,191,90,.25);display:flex;flex-direction:column;position:relative;z-index:1;overflow:visible}.svcard:has(.svt){min-height:calc(100dvh - 110px)}.svcard>.scroll{flex:1;overflow:visible}.svcard .svt{height:100%;border-collapse:separate;border-spacing:0 3px}.svcard .svt th,.svcard .svt td{padding:8px 10px;font-size:15px;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -124,7 +125,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v212";
+const VERSION="v213";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -505,7 +506,7 @@ function vServices(){
  <div class="card br" style="animation-delay:.75s;border:2px solid #3da9ff;background:linear-gradient(160deg,rgba(61,169,255,.12),rgba(255,196,0,.08));margin-top:0;margin-bottom:16px"><h2 style="margin-top:0">💧⚡ Les 4 compteurs du jour</h2><p style="margin:0 0 8px">Contrôleur : <b>${esc(controleur()||"–")}</b>${delegueDuJour()?` · aujourd'hui délégué à <b style="color:#ffd000">${esc(delegueDuJour())}</b>`:""}</p><div class="cpts">${cpts}</div>${histoReleves()}<div style="display:flex;gap:8px;margin-top:10px">${peutReleve()?`<button class="btn" id="saverel" style="flex:3;min-width:0">Enregistrer les relevés</button>`:""}<button class="btn" id="enouest" style="flex:2;min-width:0;padding:8px 6px;font-size:1rem;background:#e3001b;color:#fff;border:2px solid #fff;font-weight:900;box-shadow:0 0 14px rgba(227,0,27,.7)">📊 On en est où ?</button></div>${peutReleve()?"":`<p class="mut" style="margin-top:8px">🔒 Seul le contrôleur (ou celui à qui il a délégué) peut noter les compteurs.</p>`}
 ${controleur()===data.me.nom||CREA()?`<button class="btn" id="delegue" style="width:100%;margin-top:8px;background:linear-gradient(135deg,#8e44ff,#c13cff);color:#fff;border:2px dashed #e9d5ff;font-weight:800">🤝 Je suis absent : déléguer les relevés d'aujourd'hui</button>`:""}
  </div>
- ${PAYEUR()&&ecartServices()?`<div class="card" style="border:1px solid #ef3d4f;background:rgba(239,61,79,.12)"><b>⚠️ ${esc(ecartServices())}</b></div>`:""}<div class="card br" style="animation-delay:.35s"><h2 style="margin-top:0">📋 Tableau des services</h2>
+ ${PAYEUR()&&ecartServices()?`<div class="card" style="border:1px solid #ef3d4f;background:rgba(239,61,79,.12)"><b>⚠️ ${esc(ecartServices())}</b></div>`:""}<div class="card br svcard" style="animation-delay:.35s"><h2 style="margin-top:0">📋 Tableau des services</h2>
  ${CREA()&&data.rotation?(rotFaite()?`<p class="mut" style="margin:0 0 8px">✓ Rotation faite le ${esc(data.rotation.le.slice(8)+"/"+data.rotation.le.slice(5,7))}${data.rotation.par?" par "+esc(data.rotation.par):""}. Prochaine : le ${+today().slice(8)<16?"16":"1er"}.</p>`:`<button class="btn" id="rotok" style="width:100%;margin-bottom:10px">🔄 Faire la rotation</button>`):""}
  ${CREA()&&data.tableau!==undefined?`<button class="btn" id="tabmod" style="width:100%;min-height:56px;margin-bottom:10px;background:linear-gradient(135deg,#ff9f1c,#ffd000);color:#1a1200;font-weight:900;font-size:17px">✋ Modifier le tableau</button>`:""}
  ${seul?`<p>Ton service en ce moment : <b>${esc(serviceDe(0,q,n))}</b></p><p class="mut">Le tableau de tout le monde arrive bientôt.</p>`:`<div class="scroll"><table class="svt"><tbody>${rows}</tbody></table></div>`}
