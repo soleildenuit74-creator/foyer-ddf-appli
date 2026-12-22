@@ -123,6 +123,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 [data-swk]{touch-action:pan-y}.cnx{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.cnx i{font-style:normal;font-weight:800;font-size:.85rem;border-radius:8px;padding:2px 7px}.cnx .cok{background:#1fbf5a;color:#04220f}.cnx .cno{background:#e3263a;color:#fff}
 .swb{position:relative;border-radius:14px;background:#7a0f1c;margin:8px 0;overflow:hidden}.swb>.alert{margin:0!important;position:relative;z-index:1}.swb::after{content:"🗑 Supprimer";position:absolute;right:16px;top:50%;transform:translateY(-50%);color:#fff;font-weight:900;font-size:1.05rem;z-index:0;opacity:.7}.swb.pret{background:#e3263a}.swb.pret::after{opacity:1;font-size:1.2rem}.swb.flash{animation:swfl .45s ease-out forwards}@keyframes swfl{0%{box-shadow:0 0 0 0 #fff;background:#ff4d6d}40%{box-shadow:0 0 30px 10px #ffd6de;background:#fff}100%{box-shadow:0 0 0 0 transparent;background:transparent;max-height:0;opacity:0}}.mfx{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.mfx{justify-content:center}.mfx button{min-height:40px;padding:4px 10px;border-radius:10px;border:2px solid #d0001b55;background:#fff6bf;color:#5a3200;font-weight:800}.mfx button.on{background:#d0001b;color:#fff;border-color:#d0001b}
 #dpx.dxon,#dfx.dxon{background:#ffe14d!important;color:#d0001b!important;border:3px solid #fff3!important;border-radius:12px!important;font-size:1.05rem!important;font-weight:800;padding:10px!important;margin-top:8px!important}#dpx.dxon::placeholder,#dfx.dxon::placeholder{color:#d0001b;opacity:.7}
+.mfx button[data-mf="Envoyé à Bouky"]{background:#e3263a;color:#fff;border-color:#e3263a;font-size:1.05rem;padding:6px 16px}.mfx button[data-mf="Envoyé à Bouky"].on{background:#1fbf5a;color:#04220f;border-color:#1fbf5a}
 </style>
 </head>
 <body>
@@ -132,7 +133,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v242";
+const VERSION="v243";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
