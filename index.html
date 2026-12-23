@@ -152,7 +152,7 @@ button,.btn,[role=button],summary,.prv,.pg{-webkit-user-select:none;user-select:
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v280";
+const VERSION="v281";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -405,7 +405,7 @@ function vAccueil(){
  const mf=(data.fiches||[]).find(f=>f.lui);
  if(mf&&!mf.verifiee)out.unshift(`<button class="alert a-ko" data-fiche="${esc(mf.nom)}"><b>📝 Ta fiche profil t'attend</b><span>Ouvre-la, complète ce qui manque, corrige si besoin, puis touche « Ma fiche est juste ».</span></button>`);
  {const sv=monService();if(sv)out.push(`<button class="alert a-part" data-go="services" style="border-left-color:${SERV_COUL[sv]||"#1fbf5a"}"><b>🧹 Ton service cette quinzaine : ${esc(svNom(sv))}</b><span>À faire chaque jour.</span></button>`)}
- if(CREA()&&data.rotation&&!rotFaite())out.push(`<button class="alert a-ko" data-go="services"><b>🔄 Nouvelle quinzaine : fais la rotation des services</b><span>Dans Services, touche « Faire la rotation ».</span></button>`);
+ if(CREA()&&data.rotation&&!rotFaite()&&!rotMasq())out.push(`<button class="alert a-ko" data-go="services"><b>🔄 Nouvelle quinzaine : fais la rotation des services</b><span>Dans Services, touche « Faire la rotation ».</span></button>`);
  if(PAYEUR()&&ecartServices())out.push(`<button class="alert a-ko" data-go="services"><b>⚠️ Rotation des services : le compte n'est pas bon</b><span>${esc(ecartServices())}</span></button>`);
  if(data.inventaire&&data.inventaire.length&&titulaire(SV_INV)===data.me.nom&&!(data.comptages||[]).some(c=>c.date>=debutQuinz()))out.push(`<button class="alert a-ko" data-go="inventaire"><b>📦 Ton service : l'inventaire du matériel</b><span>Compte tout le matériel de la liste et enregistre-le.</span></button>`);
  if(PAYEUR()&&data.fiches?.length){const nv=data.fiches.filter(f=>!f.verifiee&&!f.deces&&!estCaution(f)&&String(f.annees||"").includes(ANNEE_COURANTE()));if(nv.length)out.push(`<button class="alert a-part" data-go="listing"><b>${nv.length} fiche${nv.length>1?"s":""} profil pas encore vérifiée${nv.length>1?"s":""}</b><span>${esc(nv.map(f=>f.court).join(", "))}</span></button>`)}
@@ -772,6 +772,8 @@ function modifTableau(){if(!CREA())return;let L=lignesServ(),off=[...(data.servi
  dessine();d.showModal()}
 function titulaire(sv){return(lignesServ().find(l=>l.sv&&l.sv===sv)||{}).nom||""}
 const rotQ=()=>data.rotation&&isFinite(data.rotation.q)?data.rotation.q:quinzaine(today());
+/* Alerte « rotation » supprimée : elle ne revient pas avant la prochaine quinzaine (sur ce téléphone) */
+function rotMasq(){try{if([...alSet()].some(k=>/Nouvelle quinzaine/.test(k)))localStorage.setItem("ddf.rotmasq",debutQuinz());return localStorage.getItem("ddf.rotmasq")===debutQuinz()}catch(e){return false}}
 const rotFaite=()=>!!(data.rotation&&data.rotation.le>=debutQuinz());
 function ecartServices(){if(data.tableau)return"";const eq=(data.equipe&&data.equipe.length?data.equipe:data.jeunes.filter(j=>!j.fixe).map(j=>j.court)),ns=servActifs().length,np=eq.length;if(np===ns||!(data.equipe&&data.equipe.length))return"";return np>ns?`${np} prénoms pour ${ns} services : ${np-ns} personne${np-ns>1?"s":""} au repos. Ajoute un service, coche-en un hors saison, ou mets un « Service fixe » à quelqu'un.`:`${np} prénoms pour ${ns} services : ${ns-np} service${ns-np>1?"s":""} sans personne. Décoche un service hors saison, ou retire un « Service fixe ».`}
 const SV_INV="Inventaire + présences";
