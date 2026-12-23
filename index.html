@@ -162,7 +162,7 @@ dialog.vacd{background:#f4fbff;color:#06263a;border:0;padding:0 12px 24px;width:
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v310";
+const VERSION="v311";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -807,6 +807,11 @@ function vacSuite(){const w=$("#vgw");if(!w||window.vacPeint)return;let a=vacA;i
 function vacVers(d,dx){const w=$("#vgw"),h=w&&w.querySelector(`[data-vd="${d}"]`);if(!h)return;vacDefile();w.scrollLeft+=h.getBoundingClientRect().left-w.getBoundingClientRect().left-vacNW-dx;vacX=w.scrollLeft;vacEclaire()}
 function vacEclaire(){const w=$("#vgw");if(!w)return;const g=w.getBoundingClientRect().left+vacNW+60;let m="";w.querySelectorAll("thead tr:first-child th[id]").forEach(h=>{if(!m||h.getBoundingClientRect().left<=g)m=h.id.slice(3)});
  document.querySelectorAll("[data-vgm]").forEach(b=>{const o=b.dataset.vgm===m;if(o===b.classList.contains("on"))return;b.classList.toggle("on",o)});const b=document.querySelector("[data-vgm].on");if(b){const z=b.parentNode;if(vacMo!==m||z.scrollLeft===0)z.scrollLeft=b.offsetLeft-z.offsetLeft-(z.clientWidth-b.offsetWidth)/2}vacMo=m}
+/* le tableau est déjà affiché : on ne repeint que les cases qui ont changé, rien ne bouge */
+function vacSurPlace(){const w=$("#vgw");if(!w||!cfg||!data||view!=="vacances"||window.vuePrec!=="vacances"||!w.dataset.ok)return false;const M=w.parentNode,t=document.createElement("template");t.innerHTML=vVacances();const n=t.content.querySelector("#vgw"),cle=x=>[...x.querySelectorAll("[data-vd]")].map(e=>e.dataset.vd+e.className).join()+"|"+[...x.querySelectorAll("tbody [data-vac]")].map(e=>e.dataset.vac).join();
+ if(cle(w)!==cle(n))return false;const S=[".vdu",".vver"];if(S.some(s=>!M.querySelector(s)!==!t.content.querySelector(s)))return false;
+ const A=w.querySelectorAll("tr.tot td,tbody td"),B=n.querySelectorAll("tr.tot td,tbody td");if(A.length!==B.length)return false;A.forEach((a,i)=>{const b=B[i];if(!a.isEqualNode(b)){a.className=b.className;a.innerHTML=b.innerHTML}});
+ [...S,"#vacp"].forEach(s=>{const a=M.querySelector(s),b=t.content.querySelector(s);if(a&&b&&a.innerHTML!==b.innerHTML){a.className=b.className;a.innerHTML=b.innerHTML}});return true}
 function vacDefile(){const w=$("#vgw");if(!w||w.dataset.ok)return;w.dataset.ok=1;fitVac();requestAnimationFrame(vacEclaire);w.scrollLeft=vacX;w.scrollTop=vacY;
  w.addEventListener("scroll",()=>{if(!w.isConnected)return;vacX=w.scrollLeft;vacY=w.scrollTop;vacEclaire();if(window.vacPeint)return;clearTimeout(vacT);vacT=setTimeout(vacSuite,140)},{passive:true});
  /* doigt laissé appuyé puis glissé : tous les repas de la ligne changent, le tableau avance tout seul au bord */
@@ -1328,7 +1333,7 @@ addEventListener("resize",()=>{try{fitSvt()}catch(e){}try{fitCadre()}catch(e){}}
 document.addEventListener("keydown",e=>{if(e.key!=="Enter"||e.isComposing)return;const f=document.getElementById("lf");if(!f||/^(BUTTON|SUMMARY|A|TEXTAREA)$/.test(e.target.tagName||""))return;e.preventDefault();if(e.repeat)return;const u=document.getElementById("lu"),p=document.getElementById("lp");if(u&&!u.value.trim()){u.focus();return}if(p&&p.value.length<4){p.focus();return}f.requestSubmit()});
 document.addEventListener("click",()=>setTimeout(()=>{try{fitCadre()}catch(e){}},60));
 function fitCadre(){const c=$("#cadre"),on=!!data&&(view==="connexions"&&PAYEUR()||CREA()&&(["admin","messages"].includes(view)||view==="accueil"&&!!document.querySelector('.orbit[data-focus="admin"]'))||PAYEUR()&&["inscriptions","resultats","reglages","dossiers"].includes(view));c.hidden=!on;if(!on)return;const h=document.querySelector("header"),n=document.querySelector("nav");c.style.top=(h?h.offsetHeight+3:3)+"px";c.style.bottom=(n&&getComputedStyle(n).display!=="none"?n.offsetHeight+3:3)+"px"}
-function render(){if(window.vacPeint)return;try{render0();okPeint();requestAnimationFrame(()=>{try{fitHome()}catch(e){}try{fitSvt()}catch(e){}try{fitCx()}catch(e){}try{fitCadre()}catch(e){}})}catch(err){$("#root").innerHTML=`<div class="card" style="margin:20px"><b>Oups, un souci d'affichage.</b><p class="mut">${esc(String(err&&err.message||err))}</p><button class="btn" onclick="location.reload()">Recharger</button></div>`}}
+function render(){if(window.vacPeint)return;try{if(vacSurPlace()){paintSync();return}}catch(e){}try{render0();if(view==="vacances")vacDefile();okPeint();requestAnimationFrame(()=>{try{fitHome()}catch(e){}try{fitSvt()}catch(e){}try{fitCx()}catch(e){}try{fitCadre()}catch(e){}})}catch(err){$("#root").innerHTML=`<div class="card" style="margin:20px"><b>Oups, un souci d'affichage.</b><p class="mut">${esc(String(err&&err.message||err))}</p><button class="btn" onclick="location.reload()">Recharger</button></div>`}}
 const TEINTES={vie:"#ff6a00",services:"#1fbf5a",cours:"#ffd000",vacances:"#00b8e6",admin:"#c13cff"};
 function teinte(id){const c=TEINTES[id];document.body.classList.toggle("tinted",!!c);if(c)document.body.style.setProperty("--tint",c)}
 function render0(){
