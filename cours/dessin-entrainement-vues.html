@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Entraînement aux vues</title>
+<style>
+:root{color-scheme:light;--bg:#f4f7fb;--card:#fff;--ink:#0f1b2d;--soft:#53627a;--blue:#1f5fbf;--line:#d5deea;--ok:#1d7a46;--ko:#b42318;--draw:#0f1b2d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--blue);color:#fff;padding:22px 16px 18px}
+header div{max-width:760px;margin:auto}
+header h1{font-size:clamp(28px,6vw,40px);font-weight:800}
+header p{margin:6px 0 0;opacity:.92}
+main{max-width:760px;margin:auto;padding:16px}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.prog{flex:1;height:10px;background:var(--line);border-radius:6px;overflow:hidden;min-width:120px}
+.prog i{display:block;height:100%;background:var(--blue);width:0;transition:width .3s}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.q{font-size:clamp(20px,4.5vw,26px);font-weight:700;margin:4px 0 12px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.fig{border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}
+.fig b{display:block;font-size:14px;color:var(--soft);font-weight:500;margin-bottom:4px}
+.fig svg{width:100%;height:210px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:14px}
+.opts button{min-height:52px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:17px}
+.opts button:hover{border-color:var(--blue)}
+.opts button.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.opts button.ko{background:var(--ko);border-color:var(--ko);color:#fff}
+.fb{margin-top:12px;padding:12px;border-radius:10px;display:none}
+.fb.on{display:block;background:#eef3fb}
+.next{margin-top:12px;min-height:50px;width:100%;border:0;border-radius:10px;background:var(--blue);color:#fff;font-weight:800;font-size:18px;display:none}
+.sheet{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:420px;margin:12px auto 0}
+.sheet>*{aspect-ratio:1;border-radius:10px}
+.slot{border:2px dashed var(--blue);background:transparent;color:var(--blue);font-size:30px;font-weight:800}
+.slot.ok{background:var(--ok);border:2px solid var(--ok);color:#fff}
+.slot.ko{background:var(--ko);border:2px solid var(--ko);color:#fff}
+.mid{border:2px solid var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;font-size:12px}
+.mid svg{width:100%;height:78%}
+.big{font-size:clamp(48px,14vw,80px);font-weight:800;color:var(--blue);line-height:1}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.row a,.row button{flex:1 1 200px;min-height:50px;border-radius:10px;border:2px solid var(--blue);background:var(--card);color:var(--blue);font-weight:800;display:flex;align-items:center;justify-content:center;text-decoration:none;padding:0 12px}
+.row .main{background:var(--blue);color:#fff}
+details{margin-top:16px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.rule{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:360px;margin:10px auto;text-align:center;font-size:14px;font-weight:700}
+.rule span{padding:10px 4px;border-radius:8px;border:1px solid var(--line)}
+.rule .f{background:var(--blue);color:#fff;border-color:var(--blue)}
+</style>
+<header><div>
+<h1>Entraînement aux vues</h1>
+<p id="sub">Série du jour · 10 questions · clique sur la bonne réponse</p>
+</div></header>
+<main>
+<div class="bar"><span id="cnt">Question 1 / 10</span><div class="prog"><i id="pg"></i></div><span id="sc">0 point</span></div>
+<div class="card" id="box"></div>
+<details>
+<summary>Rappel : où va chaque vue sur la feuille ?</summary>
+<p>Projection européenne : la vue de face est au milieu. On dessine chaque vue <b>de l'autre côté</b> de là où on regarde.</p>
+<div class="rule"><span></span><span>Dessous</span><span></span><span>Droite</span><span class="f">FACE</span><span>Gauche</span><span></span><span>Dessus</span><span></span></div>
+<p>Dans la pièce en 3D, la flèche rouge montre d'où on regarde pour la vue de face.</p><p>Sur les vues : trait épais = arête qu'on voit. Pointillés = arête cachée derrière la matière.</p>
+</details>
+</main>
+<script>
+{
+const OBJ=[
+{n:'Bloc en U',a:[[0,2,0,3,0,2]],s:[[0,2,1,2,1,2]]},
+{n:'Plaque en L',a:[[0,3,0,3,0,1]],s:[[2,3,2,3,0,1]]},
+{n:'Escalier',a:[[0,3,0,2,0,1],[0,2,0,2,1,2],[0,1,0,2,2,3]]},
+{n:'Équerre',a:[[0,3,0,2,0,1],[0,1,0,2,1,3]]},
+{n:'Socle avec bloc',a:[[0,3,0,4,0,1],[0,2,0,2,1,2]],s:[[2,3,3,4,0,1]]},
+{n:'Bloc en T',a:[[0,2,0,3,0,1],[0,2,1,2,1,3]]},
+{n:'Coin à deux murs',a:[[0,3,0,3,0,1],[0,1,0,3,1,2],[0,3,0,1,1,2]]},
+{n:'Bloc à rainure',a:[[0,3,0,3,0,2]],s:[[1,2,0,3,1,2]]},
+{n:'Angle',a:[[0,3,0,3,0,3]],s:[[1,3,1,3,1,3]]},
+{n:'Pont',a:[[0,2,0,4,0,3]],s:[[0,2,1,3,0,2]]},
+{n:'Fourche',a:[[0,4,0,3,0,1],[0,4,0,1,1,3],[0,4,2,3,1,3]]},
+{n:'Escalier de côté',a:[[0,2,0,3,0,1],[0,2,0,2,1,2],[0,2,0,1,2,3]]},
+{n:'Bloc avec fenêtre',a:[[0,2,0,3,0,3]],s:[[0,2,1,2,1,2]]},
+{n:'Plaque à tenon',a:[[0,3,0,3,0,1],[1,2,1,2,1,2]]},
+{n:'Croix avec colonne',a:[[1,2,0,3,0,1],[0,3,1,2,0,1],[1,2,1,2,1,3]]},
+{n:'Glissière en T',a:[[0,3,0,5,0,3]],s:[[0,3,2,3,2,3],[0,3,1,4,1,2]]},
+{n:'Marche et poteau',a:[[0,3,0,3,0,1],[0,1,0,1,1,3]]},
+{n:'Bloc entaillé',a:[[0,3,0,3,0,2]],s:[[2,3,0,1,1,2],[0,1,2,3,0,1]]}
+];
+const V={
+face:{l:'Face',n:[1,0,0],p:(x,y,z)=>[y,z]},
+dessus:{l:'Dessus',n:[0,0,1],p:(x,y,z)=>[y,-x]},
+dessous:{l:'Dessous',n:[0,0,-1],p:(x,y,z)=>[y,x]},
+gauche:{l:'Gauche',n:[0,-1,0],p:(x,y,z)=>[x,z]},
+droite:{l:'Droite',n:[0,1,0],p:(x,y,z)=>[-x,z]}
+};
+const SLOT={dessous:1,gauche:2,dessus:3,droite:4};
+const POS={1:'en haut',2:'à droite',3:'en bas',4:'à gauche'};
+const k=(x,y,z)=>x+','+y+','+z;
+function vox(o){const S=new Set();for(const b of o.a)for(let x=b[0];x<b[1];x++)for(let y=b[2];y<b[3];y++)for(let z=b[4];z<b[5];z++)S.add(k(x,y,z));for(const b of o.s||[])for(let x=b[0];x<b[1];x++)for(let y=b[2];y<b[3];y++)for(let z=b[4];z<b[5];z++)S.delete(k(x,y,z));return [...S].map(s=>s.split(',').map(Number)).map(v=>({v,S}))}
+function faces(S,list,n){
+const out=[];const a=n.findIndex(c=>c!==0),sg=n[a],o=[0,1,2].filter(i=>i!==a);
+const has=p=>S.has(p.join(','));
+for(const it of list){
+const v=it.v;const nb=v.map((c,i)=>c+n[i]);if(has(nb))continue;
+const pl=v[a]+(sg>0?1:0);
+const pt=(b,c)=>{const p=[0,0,0];p[a]=pl;p[o[0]]=b;p[o[1]]=c;return p};
+const poly=[pt(v[o[0]],v[o[1]]),pt(v[o[0]]+1,v[o[1]]),pt(v[o[0]]+1,v[o[1]]+1),pt(v[o[0]],v[o[1]]+1)];
+const ed=[];
+for(const t of [0,1])for(const d of [-1,1]){
+const ax=o[t],ot=o[1-t];const q=v.slice();q[ax]+=d;
+if(has(q)&&!has(q.map((c,i)=>c+n[i])))continue;
+const e=d>0?v[ax]+1:v[ax];const p1=[0,0,0],p2=[0,0,0];
+p1[a]=p2[a]=pl;p1[ax]=p2[ax]=e;p1[ot]=v[ot];p2[ot]=v[ot]+1;ed.push([p1,p2]);
+}
+out.push({v,poly,ed,dep:sg*pl});
+}
+return out;
+}
+function fit(pts,pad){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const[x,y]of pts){a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}return `${a-pad} ${b-pad} ${c-a+2*pad} ${d-b+2*pad}`}
+const P=a=>a.map(p=>p[0].toFixed(3)+','+p[1].toFixed(3)).join(' ');
+function segs(S,list,key){
+const vw=V[key],n=vw.n,ax=n.findIndex(c=>c!==0),sg=n[ax];
+const has=(x,y,z)=>S.has(k(x,y,z));
+const vf=faces(S,list,n).map(f=>{const pp=f.poly.map(p=>vw.p(...p));return{u0:Math.min(...pp.map(p=>p[0])),u1:Math.max(...pp.map(p=>p[0])),w0:Math.min(...pp.map(p=>p[1])),w1:Math.max(...pp.map(p=>p[1])),d:f.dep}});
+const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const{v}of list)for(let i=0;i<3;i++){lo[i]=Math.min(lo[i],v[i]);hi[i]=Math.max(hi[i],v[i])}
+const cov=(u,w,d)=>vf.some(f=>f.d>d+1e-6&&u>f.u0&&u<f.u1&&w>f.w0&&w<f.w1);
+const out={};
+for(let t=0;t<3;t++){if(t===ax)continue;const o=[0,1,2].filter(i=>i!==t);
+for(let c=lo[t];c<=hi[t];c++)for(let p=lo[o[0]];p<=hi[o[0]]+1;p++)for(let q=lo[o[1]];q<=hi[o[1]]+1;q++){
+const cell=(dp,dq)=>{const r=[0,0,0];r[t]=c;r[o[0]]=p+dp;r[o[1]]=q+dq;return has(...r)};
+const A=cell(-1,-1),B=cell(0,-1),C=cell(-1,0),D=cell(0,0),m=A+B+C+D;
+if(m===0||m===4)continue;
+if(m===2&&((A&&B)||(C&&D)||(A&&C)||(B&&D)))continue;
+const P1=[0,0,0],P2=[0,0,0];P1[t]=c;P2[t]=c+1;P1[o[0]]=P2[o[0]]=p;P1[o[1]]=P2[o[1]]=q;
+const a1=vw.p(...P1),a2=vw.p(...P2);const d=sg*P1[ax];
+const mu=(a1[0]+a2[0])/2,mw=(a1[1]+a2[1])/2,du=a2[1]-a1[1],dw=a1[0]-a2[0];const e=.01;
+const hid=cov(mu+du*e,mw+dw*e,d)&&cov(mu-du*e,mw-dw*e,d);
+const kk=[a1,a2].map(z=>z.map(x=>Math.round(x*100)/100).join(',')).sort().join('|');
+out[kk]=out[kk]===undefined?hid:(out[kk]&&hid);
+}}
+return out;
+}
+function ortho(S,list,key){
+const sg=segs(S,list,key);let h='',v='',pts=[];
+for(const kk in sg){const[[x1,y1],[x2,y2]]=kk.split('|').map(z=>z.split(',').map(Number));pts.push([x1,-y1],[x2,-y2]);
+const l=`<line x1="${x1}" y1="${-y1}" x2="${x2}" y2="${-y2}"`;
+if(sg[kk])h+=l+` stroke="var(--draw)" stroke-width=".05" stroke-dasharray=".16 .1"/>`;else v+=l+` stroke="var(--draw)" stroke-width=".09" stroke-linecap="round"/>`}
+return `<svg viewBox="${fit(pts,.5)}" role="img" aria-label="Une vue de la pièce, arêtes cachées en pointillés">${h}${v}</svg>`;
+}
+function sig(S,list,key){
+const sg=segs(S,list,key),ks=Object.keys(sg);let mu=1e9,mw=1e9;
+for(const kk of ks)for(const z of kk.split('|')){const[a,b]=z.split(',').map(Number);mu=Math.min(mu,a);mw=Math.min(mw,b)}
+return ks.map(kk=>kk.split('|').map(z=>{const[a,b]=z.split(',').map(Number);return (a-mu).toFixed(2)+','+(b-mw).toFixed(2)}).sort().join('|')+(sg[kk]?'h':'v')).sort().join(';');
+}
+function iso(S,list){
+const pr=([x,y,z])=>[(y-x)*.866,(x+y)*.5-z];
+const col={0:'#7fa6dd',1:'#4b78ba',2:'#e6eef9'};
+const ns=[[1,0,0],[0,1,0],[0,0,1]];
+const all=ns.map(n=>faces(S,list,n));
+const items=[];all.forEach((fs,i)=>fs.forEach(f=>items.push({f,i,s:f.v[0]+f.v[1]+f.v[2]})));
+items.sort((p,q)=>p.s-q.s||p.i-q.i);
+let svg='',pts=[];
+for(const{f,i}of items){const pp=f.poly.map(pr);pts.push(...pp);svg+=`<polygon points="${P(pp)}" fill="${col[i]}" stroke="${col[i]}" stroke-width=".03"/>`;for(const e of f.ed){const a=pr(e[0]),b=pr(e[1]);svg+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#0f1b2d" stroke-width=".06" stroke-linecap="round"/>`}}
+const X=Math.max(...list.map(o=>o.v[0]))+1,Y=Math.max(...list.map(o=>o.v[1]))+1,Z=Math.max(...list.map(o=>o.v[2]))+1;
+const t=pr([X+2.3,Y/2,Z/2]),h=pr([X+.35,Y/2,Z/2]);pts.push(t,pr([X+3,Y/2,Z/2]));
+const ang=Math.atan2(h[1]-t[1],h[0]-t[0]),L=.45;
+const w1=[h[0]-L*Math.cos(ang-.45),h[1]-L*Math.sin(ang-.45)],w2=[h[0]-L*Math.cos(ang+.45),h[1]-L*Math.sin(ang+.45)];
+svg+=`<line x1="${t[0]}" y1="${t[1]}" x2="${h[0]}" y2="${h[1]}" stroke="#e0352b" stroke-width=".13"/><polygon points="${P([h,w1,w2])}" fill="#e0352b"/><text x="${t[0]-.1}" y="${t[1]+.65}" font-size=".55" font-weight="800" fill="#e0352b" text-anchor="middle" font-family="Archivo,sans-serif">FACE</text>`;
+pts.push([t[0]-.9,t[1]+.8]);
+return `<svg viewBox="${fit(pts,.4)}" role="img" aria-label="La pièce en 3D, flèche rouge vers la face">${svg}</svg>`;
+}
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const today=new Date();const ds=today.getDate().toString().padStart(2,'0')+'/'+(today.getMonth()+1).toString().padStart(2,'0')+'/'+today.getFullYear();
+const KEYS=Object.keys(V);
+let R,Q=[],qi=0,score=0,mode='jour';
+function build(seed){
+R=rng(seed);Q=[];const used=[];
+for(let i=0;i<10;i++){
+let oi;do{oi=Math.floor(R()*OBJ.length)}while(used.includes(oi)&&used.length<OBJ.length);used.push(oi);
+const list=vox(OBJ[oi]);const S=list[0].S;
+if(R()<.62){const key=KEYS[Math.floor(R()*KEYS.length)];const s0=sig(S,list,key);const okk=KEYS.filter(x=>sig(S,list,x)===s0);Q.push({t:'id',oi,list,S,key,okk})}
+else{const sk=Object.keys(SLOT);const key=sk[Math.floor(R()*sk.length)];Q.push({t:'pl',oi,list,S,key})}
+}
+}
+const box=document.getElementById('box');
+function head(){document.getElementById('cnt').textContent=`Question ${Math.min(qi+1,10)} / 10`;document.getElementById('pg').style.width=(qi*10)+'%';document.getElementById('sc').textContent=score+(score>1?' points':' point')}
+function show(){
+head();if(qi>=10)return end();
+const q=Q[qi],o=OBJ[q.oi];
+if(q.t==='id'){
+box.innerHTML=`<div class="q">Cette vue, on la voit d'où ?</div><div class="figs"><div class="fig"><b>La pièce : ${o.n}</b>${iso(q.S,q.list)}</div><div class="fig"><b>Une de ses vues</b>${ortho(q.S,q.list,q.key)}</div></div><div class="opts">${KEYS.map(x=>`<button data-k="${x}">${V[x].l}</button>`).join('')}</div><div class="fb" id="fb"></div><button class="next" id="nx">Question suivante</button>`;
+box.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>answerId(b));
+}else{
+box.innerHTML=`<div class="q">Sur la feuille, la vue de <span style="color:var(--blue)">${V[q.key].l.toUpperCase()}</span>, tu la mets où ?</div><div class="figs"><div class="fig"><b>La pièce : ${o.n}</b>${iso(q.S,q.list)}</div><div class="fig"><b>Sa vue de ${V[q.key].l.toLowerCase()}</b>${ortho(q.S,q.list,q.key)}</div></div><div class="sheet"><span></span><button class="slot" data-s="1">1</button><span></span><button class="slot" data-s="4">4</button><div class="mid">${ortho(q.S,q.list,'face')}<span>FACE</span></div><button class="slot" data-s="2">2</button><span></span><button class="slot" data-s="3">3</button><span></span></div><div class="fb" id="fb"></div><button class="next" id="nx">Question suivante</button>`;
+box.querySelectorAll('.slot').forEach(b=>b.onclick=()=>answerPl(b));
+}
+box.scrollIntoView({block:'nearest'});
+}
+const why={face:'La vue de face, c\'est ce qu\'on voit en regardant dans le sens de la flèche rouge.',dessus:'La vue de dessus, c\'est la pièce vue d\'en haut, comme un oiseau.',dessous:'La vue de dessous, c\'est la pièce vue par en bas, en la soulevant.',gauche:'La vue de gauche, c\'est la pièce vue de son côté gauche (quand on est face à la flèche, on se décale vers la gauche).',droite:'La vue de droite, c\'est la pièce vue de son côté droit.'};
+function done(ok,msg){score+=ok?1:0;const fb=document.getElementById('fb');fb.className='fb on';fb.innerHTML=(ok?'<b style="color:var(--ok)">Bravo !</b> ':'<b style="color:var(--ko)">Pas tout à fait.</b> ')+msg;const nx=document.getElementById('nx');nx.style.display='block';nx.textContent=qi<9?'Question suivante':'Voir mon résultat';nx.onclick=()=>{qi++;show()};head()}
+function answerId(b){const q=Q[qi];const ok=q.okk.includes(b.dataset.k);box.querySelectorAll('.opts button').forEach(x=>{x.disabled=true;if(q.okk.includes(x.dataset.k))x.classList.add('ok')});if(!ok)b.classList.add('ko');
+const extra=q.okk.length>1?` Ici, la pièce est symétrique : ${q.okk.map(x=>V[x].l.toLowerCase()).join(' et ')} donnent le même dessin, les deux réponses sont justes.`:'';
+done(ok,`C'était la vue de <b>${V[q.key].l.toLowerCase()}</b>. ${why[q.key]}${extra}`)}
+function answerPl(b){const q=Q[qi],good=SLOT[q.key];const ok=+b.dataset.s===good;box.querySelectorAll('.slot').forEach(x=>{x.disabled=true;if(+x.dataset.s===good)x.classList.add('ok')});if(!ok)b.classList.add('ko');
+done(ok,`La vue de ${V[q.key].l.toLowerCase()} va à l'emplacement <b>${good}</b>, ${POS[good]} de la vue de face. En projection européenne, on la dessine de l'autre côté : ${q.key==='dessus'?'on regarde d\'en haut, on dessine en bas':q.key==='dessous'?'on regarde d\'en bas, on dessine en haut':q.key==='gauche'?'on regarde de la gauche, on dessine à droite':'on regarde de la droite, on dessine à gauche'}.`)}
+function end(){
+document.getElementById('pg').style.width='100%';
+let qui='';try{qui=(JSON.parse(localStorage.getItem('ddf.cfg')||'{}').u||'')}catch(e){}qui=qui?qui+' – ':'';
+const msg=mode==='jour'?`${qui}série du ${ds} : ${score}/10 aux exercices de vues`:`${qui}série d'entraînement : ${score}/10 aux exercices de vues`;
+const mot=score>=9?'Excellent, tu maîtrises !':score>=7?'Très bien, continue comme ça !':score>=5?'C\'est bien, ça progresse. Relis le rappel en bas.':'Courage ! Relis le rappel en bas et refais une série.';
+box.innerHTML=`<div class="q">Série terminée</div><div class="big">${score}/10</div><p>${mot}</p><p>Envoie ton résultat à Valéry :</p><div class="row"><a class="main" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Envoyer sur WhatsApp</a><button id="cp">Copier le résultat</button></div><div class="row"><button id="again">Faire une autre série</button></div>`;
+document.getElementById('cp').onclick=async e=>{try{await navigator.clipboard.writeText(msg);e.target.textContent='Copié !'}catch(_){e.target.textContent=msg}};
+document.getElementById('again').onclick=()=>{mode='libre';document.getElementById('sub').textContent='Série d\'entraînement libre · 10 questions';start(Math.floor(Math.random()*1e9))};
+}
+function start(seed){qi=0;score=0;build(seed);show()}
+document.getElementById('sub').textContent=`Série du jour du ${ds} · 10 questions · clique sur la bonne réponse`;
+start(today.getFullYear()*10000+(today.getMonth()+1)*100+today.getDate());
+}
+</script>
+</body>
+</html>
