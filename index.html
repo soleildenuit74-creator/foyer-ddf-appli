@@ -167,7 +167,7 @@ dialog.vacd{background:#f4fbff;color:#06263a;border:0;padding:0 12px 24px;width:
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v323";
+const VERSION="v324";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -183,7 +183,7 @@ const MN=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","o
 const mlab=m=>MN[+m.slice(5)-1];
 const dayLab=d=>new Date(d+"T12:00").toLocaleDateString("fr-FR",{weekday:"short",day:"numeric"});
 const PAYC={KS:"ks","Valéry":"val",Famille:"fam"};
-let vueJeune=false;const vraiRole=()=>data?.me?.role||"";const role=()=>vueJeune&&vraiRole()==="admin"?"jeune":vraiRole();
+let vueJeune=false;const vraiRole=()=>data?.me?.role||"";/* rôle inconnu (tuteur…) : jamais plus de droits à l'écran qu'un jeune */const role=()=>{const v=vraiRole();return vueJeune&&v==="admin"?"jeune":!v||["admin","payeur","responsable","cuisine"].includes(v)?v:"jeune"};
 const PAYEUR=()=>["admin","payeur"].includes(role());
 const CREA=()=>["admin","payeur","responsable"].includes(role());
 const FACT=()=>["admin","payeur","responsable"].includes(role());
@@ -379,7 +379,7 @@ document.addEventListener("change",e=>{if(e.target.id==="dpo"){const x=document.
 function rechListe(q){const n=sansAcc(q);if(!n)return"";const cb=n.length>=2&&(["bouky","bouki","caisse","boukary"].some(w=>w.startsWith(n)))?`<div class="rechl"><b>🧰 Caisse Bouky</b><button type="button" class="rd" data-caisseb="1" style="background:#4cc3ff;color:#04223a">💰 Ouvrir</button></div>`:"";const fy=n.length>=2&&"foyer".startsWith(n)?`<div class="rechl"><b>🏠 Foyer</b><button type="button" class="rd" data-depfoyer="1">💸 Dépenses du foyer</button></div>`:"";const L=depGens().filter(j=>sansAcc(j.court+" "+j.nom+" "+affNom(j.court)).split(/[\s-]+/).some(w=>w.startsWith(n))).slice(0,5);if(!L.length&&!fy&&!cb)return`<p class="mut" style="margin:6px 4px">Personne avec ce prénom.</p>`;return cb+fy+L.map(j=>`<div class="rechl"><b>${esc(affNom(j.court))}</b>${PAYEUR()?`<button type="button" class="rd" data-dep="${esc(j.nom)}">💸 Dépenses</button>`:""}${fichesDe().some(f=>f.nom===j.nom)?`<button type="button" class="rf" data-rfiche="${esc(j.nom)}">📄 Fiche</button>`:""}</div>`).join("")}
 /* Même ordre que « Listing foyer » trié par classe : responsable, élèves, étudiants, travailleurs, puis Béa et Valéry tout en bas.
    Un membre du Listing sans code d'accès est affiché en gris (sans), il ne compte pas dans les totaux */
-function cxMembres(noms){const U=noms?noms.map(n=>({nom:n,role:((data.utilisateurs||[]).find(u=>u.nom===n)||{}).role||"jeune"})):(data.utilisateurs||[]).filter(u=>u.role==="jeune"||u.role==="responsable"),an=ANNEE_COURANTE(),z=x=>sansAcc(String(x||"")).trim(),m1=x=>z(x).split(/[\s-]+/)[0],cmp=(a,b)=>(nomsDe(a)[0]+nomsDe(a)[1]).localeCompare(nomsDe(b)[0]+nomsDe(b)[1],"fr"),rg=f=>estResp(f)?-1:estCaution(f)?99:rangClasse(classeDe(f,an));
+function cxMembres(noms){const U=noms?noms.map(n=>({nom:n,role:((data.utilisateurs||[]).find(u=>u.nom===n)||{}).role||"jeune"})):(data.utilisateurs||[]).filter(u=>!["admin","payeur","cuisine"].includes(u.role)),an=ANNEE_COURANTE(),z=x=>sansAcc(String(x||"")).trim(),m1=x=>z(x).split(/[\s-]+/)[0],cmp=(a,b)=>(nomsDe(a)[0]+nomsDe(a)[1]).localeCompare(nomsDe(b)[0]+nomsDe(b)[1],"fr"),rg=f=>estResp(f)?-1:estCaution(f)?99:rangClasse(classeDe(f,an));
  const F=fichesDe().filter(f=>!f.deces&&String(f.annees||"").includes(an)).sort((a,b)=>rg(a)-rg(b)||cmp(a,b)),lien=new Map();
  const pose=t=>U.forEach(u=>{if([...lien.values()].includes(u))return;const f=F.find(f=>!lien.has(f)&&t(u,f));if(f)lien.set(f,u)});
  pose((u,f)=>u.role==="responsable"&&estResp(f));pose((u,f)=>z(f.court)===z(u.nom)||z(f.nom)===z(u.nom));
