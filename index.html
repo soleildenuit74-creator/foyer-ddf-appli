@@ -167,7 +167,7 @@ dialog.vacd{background:#f4fbff;color:#06263a;border:0;padding:0 12px 24px;width:
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v322";
+const VERSION="v323";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -753,12 +753,15 @@ const hors=()=>new Set((data.horsFoyer||[]).map(x=>x.nom));
 /* même ordre que le Listing foyer, partout */
 function tousMembres(){const m=data.mangeurs&&data.mangeurs.length?data.mangeurs:(data.equipe||[]),L=[...new Set([...m,...(data.repas||[]).map(x=>x.nom).filter(n=>!n.startsWith(INV))])].sort((a,b)=>a.localeCompare(b,"fr"));try{return cxMembres(L)}catch(e){return L}}
 function mangeurs(){const H=hors();return tousMembres().filter(n=>!H.has(n))}
+/* Quelqu'un en plus qui habite au foyer (François) : fiche « en plus », ou noté sur au moins 14 repas. Ce n'est pas un invité de passage : pas d'alerte, et il est affiché avec les autres */
+let residC=null;function residents(){const R=data.repas||[],k=R.length+"|"+(data.extras||[]).map(x=>x.nom).join();if(residC&&residC.k===k&&residC.R===R)return residC.v;const c={};R.forEach(x=>{if(x.nom.startsWith(INV)&&x.etat==="inv"&&x.date>=today())c[x.nom]=(c[x.nom]||0)+1});const v=[...new Set([...(data.extras||[]).map(x=>INV+x.nom),...Object.keys(c).filter(n=>c[n]>=14)])].sort((a,b)=>a.localeCompare(b,"fr"));residC={k,R,v};return v}
+const estResid=n=>residents().includes(n);
 function invitesDe(d){return[...new Set([...(data.repas||[]).filter(x=>x.date===d&&x.nom.startsWith(INV)).map(x=>x.nom),...invites.filter(x=>x.d===d).map(x=>x.n)])]}
 const estEte=d=>["07","08","09"].includes(d.slice(5,7)),eteDefaut=(d,n)=>estEte(d)&&!n.startsWith(INV);
 function etatRepas(d,r,n){const x=(data.repas||[]).find(x=>x.date===d&&x.r===r&&x.nom===n),e=x?(x.etat||"garde"):"";return eteDefaut(d,n)?(e==="garde"?"":"abs"):e}
 /* à l'envoi, été seulement : absent = rien à noter, présent = "garde" */
 function opRepas(o){if(o.t==="repas"&&o.etat!==undefined&&eteDefaut(o.date,o.pour||data.me.nom))o.etat=o.etat==="abs"?"":"garde";return o}
-function totalRepas(d,r){const M=mangeurs(),abs=M.filter(n=>etatRepas(d,r,n)==="abs").length,g=M.filter(n=>etatRepas(d,r,n)==="garde").length,inv=invitesDe(d).filter(n=>etatRepas(d,r,n)==="inv").length;return{tot:M.length-abs+inv,abs,g,inv,M}}
+function totalRepas(d,r){const M=mangeurs(),abs=M.filter(n=>etatRepas(d,r,n)==="abs").length,g=M.filter(n=>etatRepas(d,r,n)==="garde").length,I=[...new Set([...invitesDe(d),...residents()])].filter(n=>etatRepas(d,r,n)==="inv"),inv=I.filter(n=>!estResid(n)).length;return{tot:M.length-abs+I.length,abs,g,inv,M}}
 const CYCLE={"":"abs",abs:"garde",garde:""};
 function vRepas(){const t=today(),dm=addDays(t,1);if(repasJ!==dm)repasJ=t;const d=repasJ,moi=data.me.nom,M=mangeurs();
  const cell=(n,r)=>{const e=etatRepas(d,r,n),peut=n===moi||CREA();return`<td><button class="rc ${e||"pres"}" ${peut?`data-rcell="${esc(n)}" data-rr="${r}"`:"disabled"} aria-label="${esc(n)} ${r==="dej"?"déjeuner":"dîner"}">${e==="abs"?"✕":e==="garde"?"+1":"✓"}</button></td>`};
@@ -775,14 +778,14 @@ function vRepas(){const t=today(),dm=addDays(t,1);if(repasJ!==dm)repasJ=t;const 
  <div class="rtots">${tot("dej")}${tot("din")}</div>
  ${garder("dej")}${garder("din")}
 
- <table class="rgrid"><thead><tr><th></th><th>🍛 Déj.</th><th>🍲 Dîner</th></tr></thead><tbody>${ligR(grF)}</tbody></table>
+ <table class="rgrid"><thead><tr><th></th><th>🍛 Déj.</th><th>🍲 Dîner</th></tr></thead><tbody>${ligR(grF)}${residents().map(n=>`<tr><th scope="row">${esc(vacNom(n))}</th>${["dej","din"].map(r=>{const p=etatRepas(d,r,n)==="inv";return`<td><button class="rc ${p?"pres":"abs"}" ${CREA()?`data-rinv="${esc(n)}" data-rr="${r}"`:"disabled"} aria-label="${esc(vacNom(n))} ${r==="dej"?"déjeuner":"dîner"}">${p?"✓":"✕"}</button></td>`}).join("")}</tr>`).join("")}</tbody></table>
  ${grE.length?`<div class="rcadre retud"><div class="rcap">🎓 Étudiants</div><table class="rgrid"><tbody>${ligR(grE)}</tbody></table></div>`:""}
  ${grC.length?`<div class="rcadre rchef"><div class="rcap">🏡 Béa et Valéry</div><table class="rgrid"><tbody>${ligR(grC)}</tbody></table></div>`:""}
  <table class="rgrid"><tbody>
  ${(data.horsFoyer||[]).length?`<tr><th colspan="3" class="invh" style="color:#c9b6ff!important">🧳 Absents du foyer (pas comptés)</th></tr>`+(data.horsFoyer||[]).slice().sort((a,b)=>a.nom.localeCompare(b.nom,"fr")).map(x=>`<tr class="hfr"><th scope="row">${esc(x.nom)}</th><td colspan="2">${x.nom===moi||CREA()?`<button class="rc vide" data-pres="${esc(x.nom)}" data-abs="0">🏠 De retour</button>`:`<span class="mut">depuis le ${esc(String(x.depuis).split("-").reverse().slice(0,2).join("/"))}</span>`}</td></tr>`).join(""):""}
- ${invitesDe(d).length?`<tr><th colspan="3" class="invh">🍽️ Invités</th></tr>`:""}${invitesDe(d).map(n=>{const ic=r=>{const e=etatRepas(d,r,n);return`<td><button class="rc ${e==="inv"?"inv":"vide"}" data-rinv="${esc(n)}" data-rr="${r}">${e==="inv"?"🍽️":"—"}</button></td>`};return`<tr class="invr"><th scope="row">${esc(n.slice(INV.length))}${CREA()?` <button class="hfb" data-vacret="${esc(n)}" aria-label="Retirer ${esc(n.slice(INV.length))}">🗑</button>`:""}</th>${ic("dej")}${ic("din")}</tr>`}).join("")}</tbody></table>
+ ${invitesDe(d).filter(n=>!estResid(n)).length?`<tr><th colspan="3" class="invh">🍽️ Invités</th></tr>`:""}${invitesDe(d).filter(n=>!estResid(n)).map(n=>{const ic=r=>{const e=etatRepas(d,r,n);return`<td><button class="rc ${e==="inv"?"inv":"vide"}" data-rinv="${esc(n)}" data-rr="${r}">${e==="inv"?"🍽️":"—"}</button></td>`};return`<tr class="invr"><th scope="row">${esc(n.slice(INV.length))}${CREA()?` <button class="hfb" data-vacret="${esc(n)}" aria-label="Retirer ${esc(n.slice(INV.length))}">🗑</button>`:""}</th>${ic("dej")}${ic("din")}</tr>`}).join("")}</tbody></table>
  <details class="invd"><summary>🍽️ Ajouter un invité</summary><div class="card invadd"><input id="invnom" placeholder="Nom de l'invité" maxlength="40"><label class="fld" style="margin:0"><span>Date</span><input id="invdate" type="date" value="${d}" min="${t}" style="width:100%;min-height:46px;color-scheme:dark"></label><div class="row" style="gap:18px;flex-wrap:wrap"><label class="ck"><input type="checkbox" id="invdej" checked> 🍛 Déjeuner</label><label class="ck"><input type="checkbox" id="invdin"> 🍲 Dîner</label></div><button class="btn" id="invplus" style="width:100%">+ Invité</button></div></details>
- ${(()=>{const fut=(data.repas||[]).filter(x=>x.nom.startsWith(INV)&&x.etat==="inv"&&x.date>dm);return fut.length?`<div class="card"><b>Invités prévus plus tard</b>${fut.sort((a,b)=>a.date.localeCompare(b.date)).map(x=>`<div class="fl"><span>${new Date(x.date+"T12:00").toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"})} · ${x.r==="dej"?"🍛 déjeuner":"🍲 dîner"}</span><b>${esc(x.nom.slice(INV.length))}</b></div>`).join("")}</div>`:""})()}
+ ${(()=>{const fut=(data.repas||[]).filter(x=>x.nom.startsWith(INV)&&!estResid(x.nom)&&x.etat==="inv"&&x.date>dm);return fut.length?`<div class="card"><b>Invités prévus plus tard</b>${fut.sort((a,b)=>a.date.localeCompare(b.date)).map(x=>`<div class="fl"><span>${new Date(x.date+"T12:00").toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"})} · ${x.r==="dej"?"🍛 déjeuner":"🍲 dîner"}</span><b>${esc(x.nom.slice(INV.length))}</b></div>`).join("")}</div>`:""})()}
  </div>`}
 function tardRepas(d,r){if(CREA())return false;const t=today();if(d<t)return true;if(d>t)return false;const h=new Date().getHours();return r==="dej"?h>=12:h>=18}
 function absCal(n){const t=today(),d0=new Date(t+"T12:00");d0.setDate(d0.getDate()-((d0.getDay()+6)%7));const iso=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
@@ -913,7 +916,7 @@ function ouvrirVac(n){const d=$("#dlg");d.className="vacd";d.innerHTML=vacCal(n)
  const souris=e=>{if(glisse&&on){px=e.clientX;py=e.clientY}},lache=()=>{if(glisse){finir();setTimeout(()=>{glisse=false},0)}};document.addEventListener("pointermove",souris);document.addEventListener("pointerup",lache);
  d.onclick=e=>{const c=cel(e);if(!c||glisse)return;peint(c,!c.classList.contains("ko"));garder()};
  d.addEventListener("close",()=>{finir(true);d.removeEventListener("touchmove",bouge);document.removeEventListener("pointermove",souris);document.removeEventListener("pointerup",lache);d.ontouchstart=d.ontouchend=d.ontouchcancel=d.oncontextmenu=d.onpointerdown=d.onclick=null},{once:true})}
-function invitesAVenir(){const t=today(),fin=addDays(t,14);return(data.repas||[]).filter(x=>x.nom.startsWith(INV)&&x.etat==="inv"&&x.date>t&&x.date<=fin).sort((a,b)=>(a.date+a.r).localeCompare(b.date+b.r))}
+function invitesAVenir(){const t=today(),fin=addDays(t,14);return(data.repas||[]).filter(x=>x.nom.startsWith(INV)&&!estResid(x.nom)&&x.etat==="inv"&&x.date>t&&x.date<=fin).sort((a,b)=>(a.date+a.r).localeCompare(b.date+b.r))}
 function listeInv(l){return l.map(x=>`<div class="fl"><span>${new Date(x.date+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"short"})} · ${x.r==="dej"?"🍛 déjeuner":"🍲 dîner"}</span><b>${esc(x.nom.slice(INV.length))}</b></div>`).join("")}
 function estCuisine(){const f=(data.fiches||[]).find(f=>/cuisin/i.test(f.roleFoyer||""));return f?(f.lui||f.court===data.me.nom||f.nom===data.me.nom):data.me.nom==="Angèle"}
 function popCuisine(){if(!cfg||!data||!estCuisine()||new Date().getHours()<11||document.querySelector(".anniv"))return false;const cle="ddf.cuisine."+today();if(localStorage.getItem(cle))return false;localStorage.setItem(cle,1);
