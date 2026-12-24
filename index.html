@@ -167,7 +167,7 @@ dialog.vacd{background:#f4fbff;color:#06263a;border:0;padding:0 12px 24px;width:
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v335";
+const VERSION="v336";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -495,6 +495,9 @@ function vAccueil(){
   else if(CREA()&&m.auteur===data.me.nom){const nl=nonLus(m);if(nl.length)out.push(`<button class="alert a-part" data-go="messages"><b>📣 « ${esc(m.titre||"Message")} » : ${nl.length} pas encore lu</b><span>${esc(nl.join(", "))}</span></button>`)}});
  {const a=totalRepas(today(),"dej"),b=totalRepas(today(),"din"),c=estCuisine()&&new Date().getHours()>=11;const iv=invitesAVenir();if(iv.length&&(estCuisine()||CREA()))out.push(`<button class="alert a-part" data-go="repas"><b>🍽️ ${iv.length} repas d'invités à préparer bientôt</b><span>${esc(iv.map(x=>x.nom.slice(INV.length)+" "+x.date.split("-").reverse().slice(0,2).join("/")+" "+(x.r==="dej"?"midi":"soir")).join(" · "))}</span></button>`);
  if(estCuisine())out[c?"unshift":"push"](`<button class="alert a-ok${c?" rbig":""}" data-go="repas"><b>🍛 Repas à préparer aujourd'hui : déjeuner ${a.tot} · dîner ${b.tot}</b><span>À garder : ${a.g} au déjeuner, ${b.g} au dîner. Absent ? Mets ✕ ou +1 dans ta case.</span></button>`)}
+ /* Relevés de la veille pas faits : affiché chez tout le monde le lendemain, disparaît si le relevé est rattrapé. Pas le 1er ni le 16 : le contrôleur vient de changer. */
+ {const y=addDays(today(),-1),mh=(data.compteurs||[]).filter(c=>!releveOf(c.id,y)),dg=data.delegation,qui=dg&&dg.date===y?dg.a:controleur();
+  if(mh.length&&!["01","16"].includes(today().slice(8)))out.unshift(`<button class="alert a-ko" data-go="services"><b>🚨 ${esc(qui||"Le contrôleur")} n'a pas fait les compteurs hier (${y.slice(8)}/${y.slice(5,7)})</b><span>${mh.length<data.compteurs.length?`Il en manque ${mh.length} sur ${data.compteurs.length}. `:""}Les relevés se font chaque soir à 20 h.</span></button>`)}
  {const h=heureK(),m=relOuvert()?relevesManquants():[],ct=controleur();
   if(m.length&&ct===data.me.nom)out[h>=20?"unshift":"push"](`<button class="alert ${h>=20?"a-ko rbig":"a-part"}" data-relpop="1"><b>💧⚡ Relevés du soir : ${m.length} compteur${m.length>1?"s":""} sur ${data.compteurs.length} à faire</b><span>Tu es Contrôleur cette quinzaine : relève les compteurs chaque soir vers 20 h.</span></button>`);
   else if(m.length&&h>=20)out.unshift(`<button class="alert a-ko rbig" data-go="services"><b>💧⚡ ${esc(ct||"Le contrôleur")} n'a pas fait les relevés du soir (${m.length}/${data.compteurs.length})</b><span>Dis-lui d'aller les faire maintenant, avant le repas.</span></button>`)}
