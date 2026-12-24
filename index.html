@@ -167,7 +167,7 @@ dialog.vacd{background:#f4fbff;color:#06263a;border:0;padding:0 12px 24px;width:
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v321";
+const VERSION="v322";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -379,11 +379,13 @@ document.addEventListener("change",e=>{if(e.target.id==="dpo"){const x=document.
 function rechListe(q){const n=sansAcc(q);if(!n)return"";const cb=n.length>=2&&(["bouky","bouki","caisse","boukary"].some(w=>w.startsWith(n)))?`<div class="rechl"><b>🧰 Caisse Bouky</b><button type="button" class="rd" data-caisseb="1" style="background:#4cc3ff;color:#04223a">💰 Ouvrir</button></div>`:"";const fy=n.length>=2&&"foyer".startsWith(n)?`<div class="rechl"><b>🏠 Foyer</b><button type="button" class="rd" data-depfoyer="1">💸 Dépenses du foyer</button></div>`:"";const L=depGens().filter(j=>sansAcc(j.court+" "+j.nom+" "+affNom(j.court)).split(/[\s-]+/).some(w=>w.startsWith(n))).slice(0,5);if(!L.length&&!fy&&!cb)return`<p class="mut" style="margin:6px 4px">Personne avec ce prénom.</p>`;return cb+fy+L.map(j=>`<div class="rechl"><b>${esc(affNom(j.court))}</b>${PAYEUR()?`<button type="button" class="rd" data-dep="${esc(j.nom)}">💸 Dépenses</button>`:""}${fichesDe().some(f=>f.nom===j.nom)?`<button type="button" class="rf" data-rfiche="${esc(j.nom)}">📄 Fiche</button>`:""}</div>`).join("")}
 /* Même ordre que « Listing foyer » trié par classe : responsable, élèves, étudiants, travailleurs, puis Béa et Valéry tout en bas.
    Un membre du Listing sans code d'accès est affiché en gris (sans), il ne compte pas dans les totaux */
-function cxMembres(){const U=(data.utilisateurs||[]).filter(u=>u.role==="jeune"||u.role==="responsable"),an=ANNEE_COURANTE(),z=x=>sansAcc(String(x||"")).trim(),m1=x=>z(x).split(/[\s-]+/)[0],cmp=(a,b)=>(nomsDe(a)[0]+nomsDe(a)[1]).localeCompare(nomsDe(b)[0]+nomsDe(b)[1],"fr"),rg=f=>estResp(f)?-1:estCaution(f)?99:rangClasse(classeDe(f,an));
- const F=fichesDe().filter(f=>!f.deces&&String(f.annees||"").includes(an)).sort((a,b)=>rg(a)-rg(b)||cmp(a,b)),pris=new Set(),lien=new Map();
+function cxMembres(noms){const U=noms?noms.map(n=>({nom:n,role:((data.utilisateurs||[]).find(u=>u.nom===n)||{}).role||"jeune"})):(data.utilisateurs||[]).filter(u=>u.role==="jeune"||u.role==="responsable"),an=ANNEE_COURANTE(),z=x=>sansAcc(String(x||"")).trim(),m1=x=>z(x).split(/[\s-]+/)[0],cmp=(a,b)=>(nomsDe(a)[0]+nomsDe(a)[1]).localeCompare(nomsDe(b)[0]+nomsDe(b)[1],"fr"),rg=f=>estResp(f)?-1:estCaution(f)?99:rangClasse(classeDe(f,an));
+ const F=fichesDe().filter(f=>!f.deces&&String(f.annees||"").includes(an)).sort((a,b)=>rg(a)-rg(b)||cmp(a,b)),lien=new Map();
  const pose=t=>U.forEach(u=>{if([...lien.values()].includes(u))return;const f=F.find(f=>!lien.has(f)&&t(u,f));if(f)lien.set(f,u)});
  pose((u,f)=>u.role==="responsable"&&estResp(f));pose((u,f)=>z(f.court)===z(u.nom)||z(f.nom)===z(u.nom));
  pose((u,f)=>{const j=(data.jeunes||[]).find(x=>x.court===u.nom);return!!j&&(z(j.nom)===z(f.nom)||z(famDe(j))===z(famDe(f))&&m1(j.nom)===m1(f.court||f.nom))});
+ pose((u,f)=>m1(f.court||f.nom)===z(u.nom)&&F.filter(x=>m1(x.court||x.nom)===z(u.nom)).length===1);
+ if(noms){const V=F.filter(f=>lien.has(f)).map(f=>lien.get(f).nom);return[...V,...noms.filter(n=>!V.includes(n))]}
  const L=F.map(f=>{const u=lien.get(f);return u?{n:u.nom,a:affNom(u.nom),f}:{n:"?"+f.nom,f,a:String(f.chretien||f.court||f.nom).trim().split(/\s+/)[0],sans:1}});
  U.forEach(u=>{if(![...lien.values()].includes(u))L.push({n:u.nom,a:affNom(u.nom)})});
  ["payeur","admin"].forEach(ro=>(data.utilisateurs||[]).filter(u=>u.role===ro).forEach(u=>L.push({n:u.nom,a:affNom(u.nom),f:(data.fiches||[]).find(f=>z(f.court)===z(u.nom)&&!lien.has(f)&&!f.deces&&/valery$|^bea/.test(z(u.nom))&&/malherbe|beatrice/.test(z(f.nom)))})));return L}
@@ -748,7 +750,8 @@ document.addEventListener("toggle",e=>{if(e.target.id==="demref"&&!demSel)window
 let repasJ="";
 const INV="Invité : ";let invites=[];
 const hors=()=>new Set((data.horsFoyer||[]).map(x=>x.nom));
-function tousMembres(){const m=data.mangeurs&&data.mangeurs.length?data.mangeurs:(data.equipe||[]);return[...new Set([...m,...(data.repas||[]).map(x=>x.nom).filter(n=>!n.startsWith(INV))])].sort((a,b)=>a.localeCompare(b,"fr"))}
+/* même ordre que le Listing foyer, partout */
+function tousMembres(){const m=data.mangeurs&&data.mangeurs.length?data.mangeurs:(data.equipe||[]),L=[...new Set([...m,...(data.repas||[]).map(x=>x.nom).filter(n=>!n.startsWith(INV))])].sort((a,b)=>a.localeCompare(b,"fr"));try{return cxMembres(L)}catch(e){return L}}
 function mangeurs(){const H=hors();return tousMembres().filter(n=>!H.has(n))}
 function invitesDe(d){return[...new Set([...(data.repas||[]).filter(x=>x.date===d&&x.nom.startsWith(INV)).map(x=>x.nom),...invites.filter(x=>x.d===d).map(x=>x.n)])]}
 const estEte=d=>["07","08","09"].includes(d.slice(5,7)),eteDefaut=(d,n)=>estEte(d)&&!n.startsWith(INV);
@@ -805,12 +808,12 @@ const vacAbs=(d,r,n)=>vacInv(n)?etatRepas(d,r,n)!=="inv":etatRepas(d,r,n)==="abs
 const vacEtat=(a,n)=>a?(vacInv(n)?"":"abs"):(vacInv(n)?"inv":"");
 const VMAX=731;let vacPlus=[],vacA=0,vacN=93,vacX=0,vacY=0;
 function vacListe(){const C=new Set(data.chefs||[]);(data.utilisateurs||[]).forEach(u=>{if(["admin","payeur"].includes(u.role))C.add(u.nom)});if(PAYEUR())C.add(data.me.nom);
- const rg=n=>{const f=(data.fiches||[]).find(x=>x.court===n||x.nom===n);if(!f)return 95;return estResp(f)?-1:rangClasse(classeDe(f,ANNEE_COURANTE()))},M=tousMembres().map(n=>[n,rg(n)]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+ const M=tousMembres();
  return{jeunes:M.filter(n=>!C.has(n)),chefs:M.filter(n=>C.has(n)),plus:[...new Set([...(data.repas||[]).filter(x=>x.etat==="inv"&&vacInv(x.nom)&&x.date>=today()).map(x=>x.nom),...(data.extras||[]).map(x=>INV+x.nom),...vacPlus])].sort((a,b)=>a.localeCompare(b,"fr"))}}
 /* tableau : une ligne par personne, les jours défilent vers la gauche ; les mois se chargent au fur et à mesure */
 const VSUN=`<svg viewBox="0 0 400 860" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="vs1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b1463"/><stop offset=".3" stop-color="#a52a7d"/><stop offset=".55" stop-color="#f2574f"/><stop offset=".78" stop-color="#ff9a3c"/><stop offset="1" stop-color="#ffd76a"/></linearGradient><radialGradient id="vs3"><stop offset="0" stop-color="#fff6c8"/><stop offset=".25" stop-color="#ffe07a"/><stop offset=".5" stop-color="#ffb03c" stop-opacity=".55"/><stop offset="1" stop-color="#ff8a3c" stop-opacity="0"/></radialGradient></defs><rect width="400" height="860" fill="url(#vs1)"/><circle cx="215" cy="600" r="260" fill="url(#vs3)"/><circle cx="215" cy="600" r="70" fill="#fff0a8"/></svg>`;
 function vVacances(){const t=today(),moi=data.me.nom,H=hors(),G=vacListe(),X=new Map((data.repas||[]).map(x=>[x.date+x.r+x.nom,x.etat||"garde"])),J=[];for(let i=vacA;i<Math.min(VMAX,vacA+vacN);i++)J.push(addDays(t,i));
- const abs=(d,r,n)=>{if(H.has(n))return true;const e=X.get(d+r+n)||"";return vacInv(n)?e!=="inv":eteDefaut(d,n)?e!=="garde":e==="abs"},tous=[...G.jeunes,...G.chefs,...G.plus];
+ const abs=(d,r,n)=>{if(H.has(n))return true;const e=X.get(d+r+n)||"";return vacInv(n)?e!=="inv":eteDefaut(d,n)?e!=="garde":e==="abs"},tous=[...tousMembres().filter(n=>G.jeunes.includes(n)||G.chefs.includes(n)),...G.plus];
  const cl=d=>(d.slice(8)==="01"&&d!==t?" m1":"")+(estEte(d)?" ete":"")+(d===t?" auj":"")+(new Date(d+"T12:00").getDay()===1?" lu":"")+(new Date(d+"T12:00").getDay()%6===0?" we":""),mois=[];J.forEach(d=>{const m=d.slice(0,7),z=mois[mois.length-1];z&&z[0]===m?z[1]++:mois.push([m,1])});
  const nb=(d,r)=>tous.reduce((s,n)=>s+(abs(d,r,n)?0:1),0),peut=n=>!H.has(n)&&(CREA()||n===moi);
  const lig=n=>{const p=peut(n);return`<tr class="${n===moi?"moi":""}"><th scope="row"><button type="button" data-vac="${esc(n)}">${esc(vacNom(n))}</button>${vacInv(n)&&CREA()?`<button type="button" class="vret" data-vacret="${esc(n)}" aria-label="Retirer ${esc(vacNom(n))}">✕</button>`:""}</th>${J.map(d=>`<td class="jr${cl(d)}"><span class="ms">${["dej","din"].map(r=>{const a=abs(d,r,n);return`<i class="${a?"ko":"ok"}"${p?` data-vg="${d}|${r}"`:""} role="img" aria-label="${a?"absent":"présent"}"></i>`}).join("")}</span></td>`).join("")}</tr>`};
@@ -1033,7 +1036,7 @@ function popCoucher(){if(!cfg||!data||new Date().getHours()<22||document.querySe
  o.innerHTML=`<div class="anniv-in" style="background:radial-gradient(circle at 50% 0,#4b3b9a 0,#1b1450 55%,#05030f 100%)"><div class="gateau">🌙</div><h2>22 h : au lit, ${esc(data.me.nom)} !</h2><p style="margin:8px 0 16px">On pose le téléphone, on éteint la lumière.<br>Bonne nuit et à demain ✨</p><button class="btn" id="nuitok" style="width:100%">Bonne nuit 😴</button></div>`;
  o.onclick=e=>{if(e.target.id==="nuitok"||e.target===o)o.remove()};document.body.appendChild(o);return true}
 /* Qui a lu : prénoms en vert (lu) et en rouge (pas encore), avec le total */
-function lusHTML(m){const nl=nonLus(m),ok=[...new Set(m.lus.filter(n=>n!==m.auteur&&(!m.pour||n===m.pour)))],tri=l=>l.slice().sort((a,b)=>affNom(a).localeCompare(affNom(b))),ch=(n,o)=>`<b class="luc" style="background:${o?"#1fbf5a":"#e3263a"};color:${o?"#04220f":"#fff"}">${o?"✓ ":""}${esc(affNom(n))}</b>`;
+function lusHTML(m){const nl=nonLus(m),ok=[...new Set(m.lus.filter(n=>n!==m.auteur&&(!m.pour||n===m.pour)))],tri=l=>cxMembres(l.slice()),ch=(n,o)=>`<b class="luc" style="background:${o?"#1fbf5a":"#e3263a"};color:${o?"#04220f":"#fff"}">${o?"✓ ":""}${esc(affNom(n))}</b>`;
  return`<p style="margin:10px 0 6px;font-weight:900"><span style="color:#4be37a">${ok.length}</span> sur ${ok.length+nl.length} ${ok.length>1?"ont":"a"} lu</p><div class="lucs">${tri(ok).map(n=>ch(n,1)).join("")}${tri(nl).map(n=>ch(n,0)).join("")}</div>`}
 function nonLus(m){const l=m.pour?[m.pour]:(data.utilisateurs||[]).length?(data.utilisateurs||[]).map(u=>u.nom):(m.nonLus||[]);return l.filter(n=>n!==m.auteur&&!m.lus.includes(n))}
 const alPret=()=>"Contacte-moi au plus vite, s'il te plaît.\nMerci, "+data.me.nom.split(" ")[0];
