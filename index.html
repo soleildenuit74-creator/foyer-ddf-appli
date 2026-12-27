@@ -167,7 +167,7 @@ dialog.vacd{background:#f4fbff;color:#06263a;border:0;padding:0 12px 24px;width:
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v345";
+const VERSION="v346";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -1466,10 +1466,12 @@ const VIEWS={accueil:["Accueil",vPlanetes,"#f2b705"],alertes:["Alertes",vAlertes
 let inscr=false;
 /* Codes de chacun : Valéry seulement (le serveur vérifie). Lus en direct dans l'onglet Utilisateurs, jamais gardés sur le téléphone. */
 let CODES=null,cdT=0,cdQ=false,cdE="";
+/* Bouky et Alexis en haut, les élèves par ordre alphabétique, puis Émile, les étudiants, Maman Angèle, et Valéry et Béa en bas */
+function cdTri(L){const rg=n=>{const s=sansAcc(n).trim();return/^bouk/.test(s)?0:s==="alexis"?1:s==="emile"?3:s==="alain"||s==="valery b."?4:s==="maman angele"?5:s==="valery"?6:/^bea(trice)?$/.test(s)?7:2};return L.slice().sort((a,b)=>rg(a.nom)-rg(b.nom)||a.nom.localeCompare(b.nom,"fr"))}
 async function cdLire(){if(cdQ||!cfg)return;cdQ=true;const u=cfg.u;let L=null,er="";
  try{const x=cfg.url==="demo"?{ok:true,codes:DM.utilisateurs.map((z,i)=>({nom:z.nom,code:String(1111+i*137),actif:true}))}:await call("POST",{u:cfg.u,p:cfg.p,codes:1});
   if(x&&Array.isArray(x.codes))L=x.codes;else er="serveur"}catch(e){er=e instanceof SyntaxError?"serveur":"reseau"}
- cdQ=false;cdT=Date.now();if(!cfg||cfg.u!==u||!data||role()!=="admin")return;if(L)CODES={l:L,h:new Date().toTimeString().slice(0,5)};cdE=er;if(view==="codes")render()}
+ cdQ=false;cdT=Date.now();if(!cfg||cfg.u!==u||!data||role()!=="admin")return;if(L)CODES={l:cdTri(L),h:new Date().toTimeString().slice(0,5)};cdE=er;if(view==="codes")render()}
 function vCodes(){if(role()!=="admin")return"";if(!cdQ&&Date.now()-cdT>20000)setTimeout(cdLire,0);
  const m=cdE==="serveur"?`<p style="font-weight:800;color:#ffd000">Il manque le petit fichier « CodesValery » dans Apps Script. En attendant, les codes sont dans ton tableau DDF APPLI, onglet Utilisateurs.</p>`:cdE==="reseau"?`<p style="font-weight:800;color:#ff8a95">Pas de réseau. Je réessaie tout seul.</p>`:!CODES?`<p class="mut">⏳ Un instant…</p>`:"";
  return`<h1 style="margin:0 0 4px">🔑 Codes</h1><p class="mut" style="margin:0 0 6px;font-size:.8rem;line-height:1.25">Toi seul vois cette page.${CODES?" Lu à "+esc(CODES.h)+".":""}</p>${m}${CODES?`<div class="card" id="cdl" style="padding:2px 14px;margin:0">${CODES.l.map(x=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;height:var(--ch,30px);line-height:1;box-sizing:border-box;border-bottom:1px solid #ffffff1f"><b style="font-size:calc(var(--ch,30px)*.56)">${esc(x.nom)}${x.actif===false?` <small class="mut">(désactivé)</small>`:""}</b><span style="font-size:calc(var(--ch,30px)*.72);font-weight:900;letter-spacing:.14em;color:#ffd000">${esc(x.code||"–")}</span></div>`).join("")}</div>`:""}`}
