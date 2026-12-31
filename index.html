@@ -167,7 +167,7 @@ dialog.vacd{background:#f4fbff;color:#06263a;border:0;padding:0 12px 24px;width:
 {
 /* ---------- Mémoire du téléphone ---------- */
 const SERVEUR="https://script.google.com/macros/s/AKfycbzUXga-PJ3ZzIa8dF0xcz7foKq7W5aIwJQBv7z3y54Kv3Pe-DeCp_qUcjP--stBgSTV/exec";
-const VERSION="v347";
+const VERSION="v348";
 const K={cfg:"ddf.cfg",data:"ddf.data",q:"ddf.queue"};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : connecte-toi pour envoyer les photos en attente.");return false}};
@@ -203,11 +203,17 @@ document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.c
 /* ---------- Serveur (Apps Script) ou démo ---------- */
 /* Valéry ou Béa regardent l'appli avec le code d'un jeune, sur leur propre téléphone : ça ne compte pas comme une connexion du jeune */
 const essai=()=>{try{const p=sansAcc(localStorage.getItem("ddf.proprio")||"").trim(),u=sansAcc(cfg?.u||"").trim();return(p==="valery"||/^bea/.test(p))&&u!==p}catch(e){return false}};
+/* Appli restée ouverte sans personne devant (onglet caché, ou écran pas touché depuis 5 minutes) : elle continue de se mettre à jour, mais ça ne compte pas comme une connexion.
+   Sinon le serveur croit la personne toujours là, et ne note que minuit au lieu de chaque retour */
+let actif=Date.now();const passif=()=>document.hidden||Date.now()-actif>300000;
+function revenu(){const p=Date.now()-actif>300000;actif=Date.now();if(p&&cfg&&data)sync()}
+["pointerdown","keydown","wheel","touchmove"].forEach(n=>addEventListener(n,revenu,{passive:true,capture:true}));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)actif=Date.now()});
 async function call(method,body){
  if(cfg.url==="demo")return DEMO(method,body);
  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),25000);
  try{
-  const r=method==="GET"?await fetch(`${cfg.url}?u=${encodeURIComponent(cfg.u)}&p=${encodeURIComponent(cfg.p)}${essai()?"&inv=1":""}&_=${Date.now()}`,{signal:ctl.signal})
+  const r=method==="GET"?await fetch(`${cfg.url}?u=${encodeURIComponent(cfg.u)}&p=${encodeURIComponent(cfg.p)}${essai()||passif()?"&inv=1":""}&_=${Date.now()}`,{signal:ctl.signal})
    :await fetch(cfg.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(essai()?{...body,inv:1}:body),signal:ctl.signal});
   return await r.json();
  }finally{clearTimeout(tm)}}
